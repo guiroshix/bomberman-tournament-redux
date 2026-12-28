@@ -1,0 +1,10 @@
+*.gba
+*.sav
+*.srm
+*.ss[0-9]*
+*.zip
+*.7z
+*.state
+.env*
+__pycache__/
+Redux-Studio-EN.html

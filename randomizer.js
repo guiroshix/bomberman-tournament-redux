@@ -1,0 +1,485 @@
+const bombDyes={original:null,red:'#ef344c',blue:'#287cff',green:'#1db58b',gold:'#ffbe27',purple:'#a064ef'}
+function bombTone(dye,hex,seed,nonce=0){
+ return dye==='random'?Object.values(bombDyes)[1+stream(seed,'bomb-dye-'+nonce)(5)]:dye==='custom'?hex:bombDyes[dye]
+}
+function shellPalette(tone){
+ const shell=outfit(Array(6).fill(tone))[4]
+ return [[.35,0],[.68,0],[1,0],[.6,.4]].map(([f,l])=>tint555(shell,f,l))
+}
+function tint555(word,f,l=0){
+ return [0,5,10].reduce((v,n)=>v|Math.min(31,Math.round(((word>>n)&31)*f+31*l))<<n,0)
+}
+function tintScenes(w,b,p){
+ const shade=(i,f,l=0)=>tint555(p[i],f,l)
+ const put=(a,pairs)=>{for(const [i,v] of Object.entries(pairs))w(a+2*i,v)}
+ // Título: os dois bancos separam o rosto e a fivela.
+ for(const a of [0x1ed028,0x1ed048])put(a,{3:p[2],4:p[3],5:shade(4,.9),6:p[4],7:p[8],8:p[7],9:shade(7,.66),10:p[10],11:shade(10,.76),12:shade(10,.5)})
+ put(0x1ed048,{13:p[9],14:shade(9,.74)})
+ // Derrota: banco OBJ de Bomberman, separado de Pommy.
+ put(0x12b5f0,{7:shade(10,.68),8:p[10],9:shade(7,.63),10:p[7],11:p[8],12:p[2],13:p[3],14:shade(4,.92),15:p[4]})
+ // Pausa: banco D livre. Índices para capacete, antena e membros.
+ p.forEach((v,i)=>w(0x1f97ec+i*2,v))
+ b[0x487400]=1
+ let pos=0x487402
+ for(const [tile,len,lut] of [[0x169,7,0],[0x179,8,0],[0x190,1,0],[0x181,8,1],[0x191,10,1]]){
+  w(pos,tile*64);b[pos+2]=len;b[pos+3]=lut;pos+=4
+ }
+ w(pos,0)
+ for(const body of [0,1]){
+  const map=Uint8Array.from({length:256},(_,i)=>i)
+  const m=body?{63:13,79:12,4:12,81:10,83:11,145:7,146:7,148:8,104:9,103:9}:
+    {63:4,79:3,78:3,77:2,76:2,145:14,146:14,148:15}
+  for(const [i,v] of Object.entries(m))map[i]=208+v
+  b.set(map,0x487500+256*body)
+ }
+}
+// Cores de destaque e respectivas sombras da paleta OBJ em campo.
+function outfit(colors){
+ const pal=[0,0,0x39ce,0x5ef7,0x7fff,0x1993,0x3edc,0x187a,0x527f,0x137c,0x7986,0x7eb1,0x56b5,0x7fff,0x187a,0x527f]
+ if(!colors)return pal
+ const rgb=(s,f=1,l=0)=>[1,3,5].reduce((v,i,j)=>{
+  const c=parseInt(s.slice(i,i+2),16)*31/255
+  return v|(Math.round(c*f+(31-c)*l)<<(5*j))
+ },0)
+ const [helmet,suit,sleeves,boots,top,buckle]=colors
+ pal[2]=rgb(helmet,.45);pal[3]=rgb(helmet,.74);pal[4]=rgb(helmet)
+ pal[10]=rgb(suit);pal[11]=rgb(suit,1,.38)
+ pal[12]=rgb(sleeves,.67);pal[13]=rgb(sleeves);if(sleeves==='#e6b57b'){pal[12]=pal[5];pal[13]=pal[6]}
+ pal[7]=rgb(boots);pal[8]=rgb(boots,1,.52)
+ pal[14]=rgb(top);pal[15]=rgb(top,1,.52);pal[9]=rgb(buckle)
+ return pal
+}
+
+// O cinto e os contornos usam o índice 1. A fivela usa o índice 9.
+const bombers=[
+ {name:'Shirobon / White Bomber',colors:['#ffffff','#3163f7','#ffffff','#d61931','#d61931','#e6de21']},
+ {name:'Akabon / Red Bomber',colors:['#f43d3f','#a91d30','#ff6258','#fa3061','#f52a60','#ffd549']},
+ {name:'Aobon / Blue Bomber',colors:['#277aec','#2346b1','#e6b57b','#f52359','#ff4071','#ffcf37']},
+ {name:'Kurobon / Black Bomber',colors:['#37384c','#202338','#e6b57b','#ed3559','#ff5272','#ffca31']}
+]
+// Streams independentes. A cor nunca avança o sorteio de tesouros.
+function stream(seed,key){
+ let s=2166136261
+ for(const x of new TextEncoder().encode(seed+'|'+key))s=Math.imul(s^x,16777619)
+ return n=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t^=t+Math.imul(t^(t>>>7),61|t);return Math.floor(((t^(t>>>14))>>>0)*n/4294967296)}
+}
+function mix(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){let j=r(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const bases=['Magnet','Pretty','Plasma','Golem','Fantasy'],bombs=['Normal','Hold','Aqua','Power','RC','Landmine']
+const initialIDs=[44,46,37,39,41,401,402,403,404,405,...Array.from({length:25},(_,i)=>500+i)]
+function initialFlag(id){return id>=401?71+id-400:id}
+function generate(b,o,lang,hooks,art,itemNames){
+ const view=new DataView(b.buffer,b.byteOffset,b.length),u=a=>view.getUint16(a,true),w=(a,x)=>view.setUint16(a,x,true),ptr=a=>view.getUint32(a,true)-0x8000000,link=(a,x)=>view.setUint32(a,x+0x8000000,true)
+ const apply=k=>hooks[k].forEach(([a,x])=>b.set(x,a)),rng=k=>stream(o.seed,k),pt=lang==='PT'
+ const log={version:'0.9.12',lang,options:o}
+ check(b.subarray(0x3fe000,0x3ff000).every(v=>v===255))
+ b[0x486000]=o.animal===false?0:1;b[0x486001]=o.globalShop?1:0
+ if(o.animal===false){link(ptr(0x2244bc+40)+32,0x48e000);link(ptr(0x2244bc+32)+192,0x48e400)}
+ b[0x483004]=[0,1,2,4,96][o.speed||0];b[0x483005]=o.skip?1:0
+ if(o.retry)apply('retry')
+ if(o.player){
+  if(!/^[A-Za-z0-9]{1,10}$/.test(o.player))throw Error('Use até 10 letras sem acentos ou números no nome.')
+  b.set(new TextEncoder().encode(o.player+'\0'),0x487900)
+  const pixels=new Uint8Array(640)
+  let x=79-o.player.length*7
+  for(const ch of o.player){
+   const n=ch.charCodeAt(0),left=b[0x3fb000+4*n]
+   for(let y=0;y<8;y++)for(let i=0;i<7;i++)if(left+i<8&&(b[0x215140+8*n+y]&(128>>(i+left))))pixels[80*y+x+i]=3
+   x+=7
+  }
+  b.fill(0,0x487a00,0x487b40)
+  for(let j=0;j<640;j++){
+   const x=j%80,y=j/80|0
+   let c=pixels[j]
+   if(!c)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(x+dx>=0&&x+dx<80&&pixels[j+dy*80+dx])c=1
+   b[0x487a00+(x>>3)*32+y*4+((x&7)>>1)]|=c<<((x&1)*4)
+  }
+ }
+ const selected=o.on&&o.color===1?rng('color')(4):({8:1,9:2,10:3}[o.color]||0)
+ if(o.outfit||o.on&&o.color){
+  const pal=outfit(o.outfit?(o.shiro?null:o.outfit):(selected?bombers[selected].colors:null))
+  for(let i=1;i<16;i++)w(0x6dc08+2*i,pal[i])
+  if(!pal.every((x,i)=>x===outfit()[i]))tintScenes(w,b,pal)
+  log.palette=pal
+ }
+ const dye=o.bombDye||'original'
+ const tone=bombTone(dye,o.bombHex,o.seed,o.dyeNonce)
+ if(tone){
+  check(/^#[0-9a-f]{6}$/i.test(tone))
+  shellPalette(tone).forEach((v,i)=>w(0x6f29c+2*i,v))
+ }
+ log.bombColor=tone||null
+ const names=catalog.filter(x=>x.id.startsWith('02-')).slice(0,25).map(x=>x.en.trim())
+ apply('tracker')
+ check(b.subarray(0x487000,0x4873e0).every(v=>v===255))
+ apply('menus');apply('labels'+lang)
+ const chosen=o.inventory||[]
+ check(Array.isArray(chosen)&&chosen.every(id=>initialIDs.includes(id))&&new Set(chosen).size===chosen.length)
+ const init=new Set(chosen)
+ if(o.animal!==false)init.add(517)
+ log.initial=[...init].map(id=>({id,name:id>=500?names[id-500]:id>=400?bombs[id-400]+' Bomb':itemNames[id][+pt]}))
+ b.fill(0,0x3fea80,0x3fea80+25)
+ if(o.on||[...init].some(id=>id>=500)){
+  apply('extra');b.fill(0,0x3fe940,0x3fe980)
+  for(const id of init)if(id>=500)b[0x3fea80+id-500]=1
+ }
+ function grantItems(){
+  for(const id of init)if(id<500){
+   const f=initialFlag(id)
+   b[0x3fe808+(f>>3)]|=1<<(f&7)
+  }
+ }
+ if(!o.on){
+  if([...init].some(id=>id<500)){apply('items');b.fill(0,0x3fe808,0x3fe814);grantItems()}
+  return log
+ }
+ const labels=pt?['Bomba +','Fogo +','Botas de prata','Armadura de prata','Botas de ouro','Armadura de ouro','Vida','Pocao P','Pocao G']:['Bomb-Up','Fire-Up','Silver Shoes','Silver Armor','Gold Shoes','Gold Armor','Heart','Small Med','Large Med']
+ for(let i=1;i<=5;i++)labels.push(itemNames[8+i][+pt])
+ // Os mapas alternativos compartilham objetos. Visitar uma vez por lista.
+ const chests=[]
+ ;[1,5,7,15,18].forEach((k,d)=>{
+  let a=ptr(ptr(0x2ff614)+68*k+36)
+  for(let count=0;u(a)!==65535;a+=8){
+   check(++count<512)
+   if(u(a+4)===0x94)chests.push({d,base:bases[d],x:u(a),y:u(a+2),id:b[a+6],a:a+7,old:b[a+7],item:b[a+7]})
+  }
+ })
+ check(chests.length===26&&new Set(chests.map(c=>c.id)).size===26)
+ const place=(list,r)=>{let bag=mix(list.map(c=>c.old),r);list.forEach((c,i)=>c.item=bag[i])}
+ const first=id=>chests.find(c=>c.item===id).d
+ const start=rng('start'),pick=(n,min,max)=>n<0?min+start(max-min+1):n
+ let bomb=pick(o.bomb,1,5),hp=pick(o.hp,3,8)*2,power=pick(o.fire,1,5),count=pick(o.count,2,6),money=pick(o.money,0,500)
+ if(o.world===2)power=Math.max(power,4)
+ // Em baús fixos ou locais só existe um Fire-Up em Magnet.
+ log.adjustments=[]
+ if(power===1&&o.loot!==2){power=2;log.adjustments.push('Fogo inicial 1 → 2 para alcançar fogo 4 com Magnet e TwinDrag.')}
+ const early=Math.max(0,3-power)
+ const valid=()=>chests.filter(c=>c.item===1&&c.d===0&&c.id!==5).length>=early&&first(2)<first(4)&&first(3)<first(5)&&chests.filter(c=>c.item===1&&c.d<3).length>=2&&first(0)<3
+ const loot=rng('loot')
+ if(o.loot){
+  const pool=chests.filter(c=>c.old<9)
+  if(o.loot===1)for(let d=0;d<5;d++)place(pool.filter(c=>c.d===d),loot)
+  else for(let i=0;i<4096;i++){place(pool,loot);if(valid())break}
+ }
+ // Não depender de uma recompensa atrás da passagem lateral 1:20.
+ if(o.loot===1&&!valid()){
+  const firstRoom=chests.filter(c=>c.d===0&&c.old<9)
+  for(let i=0;i<128&&!valid();i++)place(firstRoom,loot)
+ }
+ check(valid())
+ if(o.crystals)place(chests.filter(c=>c.old>=9),rng('crystals'))
+ check(chests.map(c=>c.item).sort().join()===chests.map(c=>c.old).sort().join())
+ for(let c of chests){b[c.a]=c.item;c.reward=labels[c.item]}
+ log.chests=chests
+ chests.forEach((c,j)=>{check(b[0x483301+j*3]===c.id);b[0x483302+j*3]=c.item})
+ // Inventário inicial. O código 1 na tabela extra é um sentinela de acesso livre.
+ apply('start');b.fill(0,0x3fe800,0x3fe848)
+ b.set([hp,hp,count,power,money&255,money>>>8,bomb===6?1:bomb,o.world?1:0],0x3fe800)
+ b[0x3fe811]=bomb===6?31:bomb?1<<(bomb-1):0
+ grantItems()
+ log.start={hearts:hp/2,count,power,money,bomb:bombs[bomb]||'All'}
+ const skipRadar=o.gates===1||o.gates===2||o.gates===true
+ const skipDuel=o.gates===1||o.gates===3||o.gates===true
+ log.cityAccess={zeta:clearZeta(o),skipRadar,skipDuel}
+ for(let f of [...(log.cityAccess.zeta?[0x14f]:[]),...(skipRadar?[0x11c,0x11e]:[]),...(skipDuel?[0x123]:[])])b[0x3fe808+(f>>3)]|=1<<(f&7)
+ if(o.world)apply('towns')
+ if(o.world===2&&o.warp){
+  apply('bases');link(0x8930,0x3fe900)
+  for(let i=0;i<13;i++)w(0x3fe900+2*i,i<8?0x175+i:0x170+i-8)
+   // Texto exclusivo do mapa do Pommy. Nunca alterar os nomes globais.
+   const table=0x3fe500, text=0x3fe600, slots=ptr(0x2244bc+8*4)+66*4
+   check(ptr(0x3dd5c)===0x1f9208&&slots===0x21e038&&b.subarray(table,0x3fe800).every(x=>x===255))
+   const ascii=s=>Array.from(s,c=>c==='Ⓐ'?170:c.charCodeAt(0))
+   b.copyWithin(table,0x1f9208,0x1f9308);link(0x3dd5c,table)
+   b.set([...ascii(pt?'  Segure R + Ⓐ para a base':'  Hold R + Ⓐ for a dungeon'),252,255],text)
+   link(slots,text)
+   b.set([249,32,224,10,252,255],text+32);link(slots+4,text+32)
+   const names=ptr(0x3dcf8)
+   log.pommy=[]
+   for(let i=0;i<8;i++){
+    const id=b[names+1+i], src=ptr(0x1f9208+4*id), dest=text+64+i*32
+    const town=String.fromCharCode(...b.slice(src,src+8)).trim()
+    const base=bases[i]||null
+    const line=('Ⓐ: '+town).padEnd(12)+(base?'R+Ⓐ: '+base:pt?'Sem atalho':'Town only')
+    check(id<64&&line.length<=26)
+    b.set([...ascii(line.padEnd(26)),255],dest);link(table+4*id,dest)
+    log.pommy.push({town,base})
+   }
+ }
+ if(o.doors)apply('doors')
+ if(o.doors===2)apply('rooms')
+ // A tabela de recrutamento da história continua intacta. O menu e SELECT
+ // consultam uma cópia separada e uma segunda condição por companheiro.
+ const extra=(id,flag)=>w(0x3fe940+2*id,flag)
+ if(o.world)extra(0,1)
+ const optional=[5,10,19,23,24]
+ if(o.kara===2){
+  const perm=mix(optional,rng('swap'))
+  b.copyWithin(0x3fea00,0x31b24c,0x31b24c+50);link(0x4e01c,0x3fea00)
+  log.swap=optional.map((id,j)=>{w(0x3fea00+2*perm[j],u(0x31b24c+2*id));return [names[id],names[perm[j]]]})
+ }
+ const all=Array.from({length:25},(_,i)=>i),pool=mix(all.filter(i=>![0,3,9,14,21,22].includes(i)),rng('companions'))
+ const cross=o.quests&&o.ceed
+ const kit=o.world===2?[1,2,6,7,8,11,20].filter(k=>!cross||k!==1):[]
+ for(let id of kit)extra(id,1)
+ log.free=(o.world?[0,...kit]:kit).map(i=>names[i])
+ const available=pool.filter(i=>!kit.includes(i)&&(!cross||i!==1))
+ // Oito transações. O custo e o teste de saldo precisam concordar.
+ const cost=[100,150,200,250,300,100,200,300],prices=rng('prices'),stock=rng('stock')
+ const team=mix(available,stock).sort((a,b)=>Number(init.has(500+a))-Number(init.has(500+b)))
+ const special=mix([1,2,3,4,5],stock).filter(i=>bomb!==6&&i!==bomb&&!init.has(400+i)).slice(0,3)
+ const goods=mix([...team.slice(0,8-special.length),...special.map(i=>-i)],stock)
+ // Left slots 1, 2 and 3 each appear in two different rooms.
+ // Swap their bombs with single-room slots before quest trading.
+ if(o.shop)for(const j of [1,2,3])if(goods[j]<0){
+  const dest=[4,6,7,0,5].find(i=>goods[i]>=0)
+  check(dest!==undefined)
+  ;[goods[j],goods[dest]]=[goods[dest],goods[j]]
+ }
+ apply('reveal')
+ if(o.shop)apply('shop')
+ log.shop=cost.map((v,i)=>{
+  let price=o.prices===1?5+prices(76):o.prices===2?1+prices(250):v
+  if(o.prices){
+   let a=[0x485fe,0x48656,0x486ae,0x48706,0,0x487ca,0x48828,0][i]
+   if(a){b[a]=price-1;b[a+6]=price}
+   else{a=i===4?0x48798:0x488c0;view.setInt32(a,price-1,true);view.setInt32(a+4,-price,true)}
+  }
+  return {product:i<5?'Comic '+(i+1):['Large Med','T.Beef','Hammer'][i-5],price,bonus:null}
+ })
+ if(o.kara){
+  let slots=mix(chests,rng('slots'))
+  for(let id of available.filter(i=>!o.shop||!goods.includes(i))){
+   let c=slots.pop();extra(id,0x180+c.id);c.karabon=names[id]
+  }
+ }
+ log.stats=all.map(i=>{
+  let a=0x55938+i*8,r=rng('stats'+i),old=[0,2,4].map(k=>b[a+k]),caps=[1,3,5].map(k=>b[a+k]),total=old.reduce((x,y)=>x+y),s=old.slice()
+  if(total&&o.stats){
+   s=[0,0,0]
+   if(o.stats===1)while(total){let k=r(3);if(s[k]<caps[k]){s[k]++;total--}}
+   else s=caps.map(max=>1+r(max))
+   s.forEach((v,j)=>b[a+2*j]=v)
+  }
+  return {name:names[i],old,caps,stats:s}
+ })
+ log.color=o.outfit?'custom':selected
+ log.bomber=o.outfit&&!o.shiro?bombers.slice(1).find(b=>b.colors.every((c,j)=>c===o.outfit[j]))?.name||'Personalizado':bombers[o.outfit?0:selected].name
+ // Reaponta falas curtas. Os comandos de loja são mantidos no início.
+ let cursor=0x7fd000
+ const accents='ÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç'
+ const encode=s=>Array.from(s,c=>{
+  if(accents.includes(c))return 128+accents.indexOf(c)
+  check(c.charCodeAt(0)<128);return c.charCodeAt(0)
+ })
+ const slot=(g,i)=>ptr(0x2244bc+4*g)+4*i
+ const head=(g,i,n)=>b.slice(ptr(slot(g,i)),ptr(slot(g,i))+n)
+ function script(g,i,...parts){
+  let raw=parts.flatMap(p=>typeof p==='string'?encode(p):Array.from(p))
+  raw.push(255);check(cursor+raw.length<=0x7ff000)
+  b.set(raw,cursor);link(slot(g,i),cursor);cursor+=raw.length
+ }
+ const page=[251],line=[250],sfx=[224,18,12],set=f=>[224,3,f>>8,f&255]
+ // O evento permanece com seu dono. Só a recompensa muda de lugar.
+ const speech=(en,br)=>(pt?br:en).split('|').flatMap((s,i)=>[...(i?page:[]),...s.split('/').flatMap((v,j)=>[...(j?line:[]),...encode(v)])])
+ const label=id=>id>=500?names[id-500]:id>=400?(pt?['','Bomba Hold','Bomba Aqua','Bomba Power','Bomba RC','Mina'][id-400]:bombs[id-400]+' Bomb'):itemNames[id][+pt]
+ // Keep the article on line one, leaving the full second line for the name.
+ const article=s=>/^(Bomb-Up|Fire-Up|Heart|Hammer|Balloon|Comic( [1-5])?)$/.test(s)?' a':
+  /^(Silver Shoes|Gold Shoes|Silver Armor|Gold Armor|Radar|Sensor|Camera|Ring|Disinfectant|[A-Za-z]+ Crystal)$/.test(s)?' the':''
+ const receipt=s=>[...encode(pt?'Você recebeu':'You got'+article(s)),250,...encode((!pt&&s==='Louie Photo'?"Louie's Photo":s)+'!'),...sfx]
+ const got=id=>receipt(label(id))
+ const flag=id=>id>=500?0x1e7+id-500:id>=400?0x47+id-400:id
+ const grant=id=>[...set(flag(id)),...(id===44?[224,4,1,22]:[])]
+ const rewards=goods.map(id=>id<0?400-id:500+id)
+ if(o.quests){
+  const rnd=rng('quests'),cross=!!o.ceed,trade=cross&&o.shop&&o.trade
+  const locations=['Pommy','Temmay I','Louie','Temmay II','Temmay III']
+  const pool=[46,44,45,41,37]
+  if(cross){locations.push('Ceedrun');pool.push(501)}
+  const n=pool.length
+  // As duas vitrines da primeira loja só entram com saldo para ambas.
+  const shops=trade&&money>=log.shop[0].price+log.shop[5].price?[0,5]:[]
+  for(const j of shops){locations.push('Shop '+j);pool.push(rewards[j])}
+  function route(order){
+   const reached=new Set(),have=new Set(),spheres=[]
+   let gold=money
+   while(reached.size<order.length){
+    const sphere=[]
+    for(let j=0;j<order.length;j++){
+     if(reached.has(j))continue
+     if(j===2&&(!have.has(44)||!reached.has(1)))continue
+     if((j===3||j===4)&&!reached.has(2))continue
+     if(j===5&&cross&&!o.world&&!skipDuel&&!have.has(46))continue
+     if(j>=n&&gold<log.shop[shops[j-n]].price)continue
+     sphere.push(j)
+    }
+    if(!sphere.length)return null
+    for(const j of sphere){
+     if(j>=n)gold-=log.shop[shops[j-n]].price
+     reached.add(j);have.add(order[j])
+    }
+    spheres.push(sphere.map(j=>locations[j]))
+   }
+   return spheres
+  }
+  let bag
+  for(let attempt=0;attempt<4096;attempt++){
+   const p=mix(pool,rnd)
+   // A medicina é o mesmo slot em todas as cidades. Nunca anexar missão a ela.
+   if(shops.length&&p[n+1]<400)continue
+   if(o.camera===0&&p[1]!==44)continue
+   if(o.camera===1&&p.indexOf(44)>1)continue
+   if(!skipDuel&&!o.world&&p.indexOf(46)>1)continue
+   if(cross&&p[5]===501)continue
+   const path=route(p)
+   if(path){bag=p;log.spheres=path;break}
+  }
+  check(!!bag)
+  shops.forEach((j,i)=>rewards[j]=bag[n+i])
+  // Um bônus de loja que migrou para uma conversa também precisa aparecer no SELECT.
+  for(const id of bag)if(id>=500)extra(id-500,flag(id))
+  const [forest,camera,shot,reward,copy,prize]=bag
+  log.quests=bag.map((id,i)=>({location:locations[i],id,item:label(id),flag:flag(id)}))
+  if(cross){
+   if(o.kara!==2){b.copyWithin(0x3fea00,0x31b24c,0x31b24c+50);link(0x4e01c,0x3fea00)}
+   // A transição de tela limpa 121. Permitir a revanche por qualquer entrada.
+   check(u(0x300956)===0x121&&u(0x300958)===0x8120)
+   w(0x300956,0x8120);w(0x300958,0xffff)
+   w(0x3fea02,flag(501))
+   // 0120 continua marcando a vitória. FD encerra a cena sem equipar o prêmio à força.
+   script(4,35,speech("Ha! You saw right/through me!|I'm Ceedrun. It's been/ages since anyone beat me!|Here. You've earned it!","Ha! Você adivinhou/cada golpe meu!|Sou Ceedrun. Faz tempo/que ninguém me vence.|Tome. Você mereceu!"),page,grant(prize),got(prize),page,[224,0,4,61])
+   script(4,45,speech("You beat Ceedrun?!|If he joins you, his/shield can deflect the/arrows on Shura Road.","Venceu o Ceedrun?!|O escudo dele rebate/as flechas na/Estrada Shura."))
+  }
+  let a=ptr(slot(4,1))
+  check(b[a+6]===224&&b[a+7]===1&&b[a+8]===1&&b[a+9]===18)
+  w(a+8,0x2e00)
+  script(4,8,grant(forest),got(forest))
+  script(4,9,head(4,9,26),speech(
+   "Psst! Over here! Could/you do an old photographer/a favor?|There's a little fellow/called Louie who lives/in Lost Forest.|I've been trying to get/a picture of him for ages!|Trouble is, with my/sense of direction, I'd/never find my way out!|Would you take a picture/of Louie for me?",
+   "Psiu! Aqui! Pode fazer/um favor pra um velho/fotógrafo?|Na Floresta Perdida/vive um bichinho/chamado Louie.|Faz tempo que eu quero/tirar uma foto dele!|Mas, do jeito que eu/me perco, ia acabar/morando por lá!|Pode tirar uma foto/do Louie pra mim?"),page,grant(camera),got(camera),page,
+   speech("Oh, where are my manners?/I'm Temmay!|Try to catch him with/his ears up, will you?/Ho ho!","Ih, nem me apresentei!/Sou o Temmay!|Tente pegar o Louie com/as orelhas em pé, viu?/Ho, ho!"))
+  script(4,13,speech("Heading into Lost Forest?|Take a camera along./Louie won't pose all day!","Para fotografar o Louie/na Floresta Perdida,/leve uma câmera."))
+  apply('camera');apply('photo');w(0x3fe9a0,flag(shot))
+  // Recomprar a câmera não pode reiniciar uma foto já concluída.
+  check(ptr(0x3009dc)===0x300946)
+  link(0x3009dc,0x3fe9a4)
+  w(0x3fe9a4,0x8116);w(0x3fe9a6,0x8118);w(0x3fe9a8,0xffff)
+  script(4,70,got(shot))
+  script(4,14,set(0x119),speech("You got the picture?!/Quick, let me see!|Look at those ears!/How did you get him/to sit still?|Here, this is for you.","Conseguiu a foto?!/Deixa eu ver!|Olha essas orelhas!/Como conseguiu fazer/ele ficar quieto?|Tome, é pra você."),page,grant(reward),got(reward),page,
+   speech("Wait! I almost forgot./There's one more thing/for you.","Espere! Já ia esquecendo./Tenho mais uma coisa/pra você."),page,grant(copy),got(copy),page,
+   speech("You've got quite an eye!/Maybe I should hire you./Ho ho!","Você leva jeito!/Quer trabalhar comigo?/Ho, ho!"))
+  // Os materiais seguem nos mesmos índices. Cada resultado move nome e flag juntos.
+  const roll=rng('workshop')
+  let result
+  // Testar só a permutação de receitas. Sem avançar os streams dos outros itens.
+  for(let attempt=1;attempt<=128;attempt++){
+   result=mix([0,1,2,3,4],roll)
+   log.workshop=result.map((id,i)=>({material:37+i,bomb:bombs[id+1],flag:72+id}))
+   log.progression=solveRun(log)
+   log.attempts=attempt
+   if(log.progression.ok)break
+   if(attempt===128)throw new Error('Sem rota no modelo. Revise '+log.progression.blocked.slice(0,3).map(x=>x.at).join(', '))
+  }
+  log.workshop=result.map((id,i)=>{
+   const p=0x302918+i*8
+   check(u(p+2)===37+i)
+   b[p+1]=5+id;w(p+4,72+id)
+   return {material:37+i,bomb:bombs[id+1],flag:72+id}
+  })
+ }
+ if(o.shop){
+  // Cópias dos scripts da compra. As cinco HQs compartilhavam 07-026.
+  const pointers=[0x4863c,0x48694,0x486ec,0x48744,0x487a4,0x48804,0x48864,0x488cc]
+  rewards.forEach((id,j)=>{
+   const f=flag(id)
+   w(0x3fe980+2*j,f)
+   if(id>=500)extra(id-500,f)
+   Object.assign(log.shop[j],{bonus:label(id),id,flag:f})
+   const msg=[2,3,4,5,6,27,28,77][j]
+   if(j<5){
+    const dest=0x7ff000+j*32
+    check(ptr(pointers[j])===0x30114e)
+    b.copyWithin(dest,0x30114e,0x301166)
+    w(dest+12,0x700+msg);link(pointers[j],dest)
+   }
+   script(7,msg,id===44?[224,4,1,22]:[],receipt(j<5?(pt?'HQ ':'Comic ')+(j+1):label([8,17,39][j-5])),page,got(id))
+  })
+ }
+ const hideItems=!!o.hideItems,hidePrices=!!o.hidePrices
+ market(b,link,w,o.prices||hidePrices?log.shop:null,o.icons||o.shop,art,o.shop?rewards:null,hideItems,hidePrices)
+ if(o.shop||o.prices||o.icons||hideItems||hidePrices||o.vendor||o.advice){
+  apply('vendor')
+  // O conselho compara categorias e preços sem consultar o inventário do jogador.
+  function offer(j,side){
+   const x=log.shop[j],id=x.id
+   const name=id?label(id):j<5?(pt?'HQ ':'Comic ')+(j+1):label([8,17,39][j-5])
+   const value=!id?(j<5?30:90):id<400?250:id>=500?145:115
+   const opinion=x.price<=value?(pt?'Vale a pena!':'Worth it!'):(pt?'Eu pouparia o ouro.':"I'd save my gold.")
+   const line1=side? (pt?'Direita':'Right'):(pt?'Esquerda':'Left')
+   const product=hideItems?'???':name
+   const cost=hidePrices?'???':x.price+' G'
+   return [...encode(line1+' - '+cost),250,...encode(product),...(o.advice?[250,...encode(opinion)]:[])]
+  }
+  function sales(i,left,control,right=5){
+   const hello=pt?'Boas compras!':'Welcome!'
+   const more=pt?'O produto vem junto.':'Each item comes with a bonus!'
+   const start=pt?'Veja as ofertas.':'See our offers.'
+   return [control,hello,line,o.shop?more:start,page,offer(left,false),page,offer(right,true)]
+  }
+  const controls=[0,1,75].map(i=>head(7,i,8))
+  const ctrl=head(7,0,8)
+  for(let j=0;j<5;j++){
+   link(0x7ff100+j*4,cursor)
+   script(7,0,...sales(0,j,ctrl))
+  }
+  link(slot(7,0),ptr(0x7ff100))
+  for(const [i,left] of [[1,6],[75,7]])script(7,i,...sales(i,left,head(7,i,8)))
+  if(o.shop){
+   // As dez lojas compartilham a classe Large Med. O mapa e a linha
+   // distinguem cada objeto, mesmo entre lojas que vendem a mesma HQ.
+   const rooms=[[1,25,0],[1,55,1],[1,65,7],[5,35,1],[8,25,2],[9,6,2],[12,26,6],[13,6,3],[13,36,3],[17,7,4]]
+   const roll=rng('right-v091')
+   const choices=mix([...available.map(i=>500+i),...[1,2,3,4,5]
+    .filter(i=>bomb!==6&&i!==bomb&&!init.has(400+i)&&!goods.includes(-i))
+    .map(i=>400+i)],roll)
+   const used=new Set([rewards[5]])
+   const save=cursor
+   cursor=0x7fa000
+   log.rightShop=rooms.map(([map,y,left],i)=>{
+    const id=i===0?rewards[5]:choices.find(x=>x!==rewards[left]&&!used.has(x)&&!rewards.includes(x))??choices.find(x=>x!==rewards[left]&&!used.has(x))
+    check(id>=400&&id!==rewards[left]);used.add(id)
+    const row={map,y,left,id,bonus:label(id),price:log.shop[5].price,flag:flag(id)}
+    b.set([map,Math.floor(y/10)*10],0x7ff200+i*2);w(0x7ff220+2*i,row.flag)
+    const a=0x7ff300+i*16,icon=0x7fb000+i*256
+    b.set(hideItems?art.mystery:id>=500?art.karabon[id-500]:art.bomb[id-401],icon)
+    link(a,icon);w(a+4,8);w(a+6,0);link(a+8,icon+164);w(a+12,1);w(a+14,0)
+    const store=(table,parts)=>{
+     const raw=parts.flatMap(p=>typeof p==='string'?encode(p):Array.from(p))
+     raw.push(255);check(cursor+raw.length<=0x7fb000)
+     link(table+i*4,cursor);b.set(raw,cursor);cursor+=raw.length
+    }
+    const tmp=log.shop[5]
+    log.shop[5]=row
+    store(0x7ff240,sales(0,left,controls[left===6?1:left===7?2:0]))
+    log.shop[5]=tmp
+    store(0x7ff280,[receipt(label(8)),page,got(id)])
+    return row
+   })
+   cursor=save
+   apply('shelf')
+  }
+ }
+ log.hints=[]
+ if(o.hints){
+  const places=pt?['Onde o ímã reina,','No forte de Pretty,','Nos salões de Plasma,','Nas pedras de Golem,','No fim de Fantasy,']:['In Magnet Base,','Inside Pretty Base,','In Plasma’s halls,','In Golem’s stone halls,','Deep in Fantasy,']
+  const clues=pt?['há espaço pra mais uma.','a chama vai mais longe.','os pés ficam mais leves.','os golpes doem menos.','há ouro pra calçar.','o ouro amortece golpes.']:['you can carry more bombs.','flames reach farther.','feet grow lighter.','armor dulls the pain.','gold glitters underfoot.','gold softens the blows.']
+  const choices=mix(chests.filter(c=>c.item<6),rng('hints'))
+  for(let [g,i] of [[4,11],[4,15],[4,53],[4,54],[5,31],[5,44],[10,7],[10,15]]){
+   let c=choices.pop(),lines=[places[c.d].replaceAll('’',"'"),clues[c.item]]
+   script(g,i,lines[0],line,lines[1]);log.hints.push({g,i,lines,id:c.id})
+  }
+ }
+ log.progression=solveRun(log)
+ if(!log.progression.ok)throw new Error('Sem rota até Fantasy. Confira '+log.progression.blocked.map(x=>x.at).join(', '))
+ verifyRun(b,log,hooks)
+ return log
+}

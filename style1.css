@@ -1,0 +1,19 @@
+
+#tailor header{flex-wrap:wrap;gap:10px}#tailor h2{margin:0}
+#shuffleLooks{background:#ffdb56;color:#342046}
+.pickers{min-width:0;align-self:center}.pickers>label:not([hidden]){display:block;font-weight:700;margin-bottom:16px}
+.pickers select{display:block;width:100%;margin-top:6px;font-size:15px}
+#bombHex{width:70px;height:38px;vertical-align:middle}
+#orb{width:48px;image-rendering:pixelated;position:absolute;bottom:27%;right:12%}
+#tailor .studio{position:relative;height:300px;align-self:center;grid-template-rows:1fr 42px;background:radial-gradient(ellipse 70px 12px at 50% 70%,#142744 95%,transparent),linear-gradient(#345074 69%,#243c57 69%)}
+#tailor #avatar{width:192px}
+#tailor header{font-family:system-ui}
+@media(max-width:650px){#tailor .studio{height:235px}#tailor #avatar{width:144px}#orb{right:8%;width:40px}}
+#swatches{margin:-8px 0 18px}#swatches[hidden],#bombPicker[hidden]{display:none}
+.fitting{display:grid;grid-template-columns:1fr 1.2fr;gap:22px;margin:22px 0}
+.studio{color:white;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 78%,#142744 0 15%,transparent 16%),linear-gradient(#345074 77%,#243c57 77%);border-radius:14px;min-height:250px;padding:12px}
+#avatar{image-rendering:pixelated;width:152px;max-width:100%}
+#swatches label{display:flex;gap:10px;align-items:center;border-bottom:1px solid #d9e2f2;padding:7px 0;font-size:15px}
+#swatches input{flex:0 0 54px;padding:2px;width:54px;height:40px;cursor:pointer}
+#swatches code{margin-left:auto;color:#146354;font-size:13px}
+@media(max-width:650px){.fitting{grid-template-columns:1fr;gap:10px}.studio{min-height:195px}#avatar{width:146px}}
