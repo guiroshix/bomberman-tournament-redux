@@ -92,3 +92,34 @@ select,#fields select,.patch select{font-family:Arial,sans-serif!important;line-
 .guideList button{padding:8px 12px;font-size:14px}
 .toPatch{display:inline-block;color:var(--gold);font-size:14px;font-weight:700;padding:3px 0}
 @media(max-width:710px){.intro .guideList .guideBlock{padding-inline:10px}.intro .guideList .guideBlock summary{font-size:14px}.guideList{margin:10px 0}}
+
+/* Keep setup and reference material separate. */
+nav button:last-child{grid-column:auto}
+nav button:nth-child(6){margin-top:14px}
+.intro .learn{background:none;border:0;padding:4px 0;color:var(--gold);font-size:14px}
+.patch .step{display:flex;gap:10px;align-items:center;font-size:20px}
+.step span{background:#294587;color:#ffdd68;min-width:29px;line-height:29px;text-align:center;border-radius:9px;font:800 16px/29px system-ui}
+.patch .step:not(:first-child){border-top:1px solid var(--edge);margin:20px 0 14px;padding-top:18px}
+.patch #ptStatus{color:#ffe298;font-size:13px;line-height:1.45;margin:9px 0 0}
+.patch #ptStatus strong{font-weight:600}
+.patch .linkrow{margin:14px 0 0;padding:14px 0 0}
+.patch #quick{color:#adcaff;font-size:15px}
+.patch #mode{display:block;color:white;font-weight:650;margin:0 0 5px;overflow-wrap:anywhere}
+.patch .row{padding:0;border:0}
+#random h3,.rules{font:750 18px/1.3 system-ui;margin:22px 0 6px}
+#random .rules{margin-bottom:12px}
+#random #report{margin-bottom:22px}
+#random #fields,#random #subtabs{display:flex;flex-wrap:wrap;gap:6px}
+#fields>.box{width:100%;margin:0}
+#random #subtabs button{flex:auto;margin:0;padding:10px;font-size:14px}
+#guidePanel .guideBlock button{margin-top:5px}
+#home .patch label{min-width:0}
+@media(max-width:920px){nav button:nth-child(6){margin-top:0}}
+@media(max-width:710px){
+nav button:last-child{flex-direction:column}
+main #card{order:2;margin:0}
+#home .intro{margin-bottom:10px}
+.patch .step{font-size:18px}
+.patch .linkrow{gap:5px}
+#random #subtabs button{font-size:13px}
+}

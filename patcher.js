@@ -1,4 +1,4 @@
-const pages=['home','random','initialPanel','extras','tailor','logpanel','controls']
+const pages=['home','random','initialPanel','extras','tailor','logpanel','controls','guidePanel']
 const tabs=[...document.querySelectorAll('nav button')]
 function navigate(i){
  pages.forEach((id,j)=>{
