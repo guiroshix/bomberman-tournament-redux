@@ -1,6 +1,6 @@
 # Bomberman Tournament Redux Studio
 
-[Open Redux Studio](https://guiroshix.github.io/bomberman-tournament-redux/) · [Português](#português) · [Development](#development) · v0.9.14
+[Open Redux Studio](https://guiroshix.github.io/bomberman-tournament-redux/) · [Português](#português) · [Development](#development) · v0.9.15
 
 **Redux** updates the Adventure mode of *Bomberman Tournament* for GBA. Run from the start, switch bombs and Karabons in the field, and track progress in the Fun Tracker. The English script was revised using the Japanese dialogue.
 
@@ -26,7 +26,7 @@ Back up your save and start a new game for each seed. No ROM, save file or emula
 
 | Tab | What you can do |
 | --- | --- |
-| Randomizer | Choose a preset, seed and rules. If you start with Pommy, his recruitment scene is skipped and Honey’s ring quest stays available. Duplicate bombs cost no gold. Optional Unpleasant Surprises deal half a heart of nonlethal damage. |
+| Randomizer | Choose a preset, seed and rules. If you start with Pommy, his recruitment scene is skipped and Honey’s ring quest stays available. Duplicate bombs cost no gold. Optional Unpleasant Surprises automatically detonate for half a heart of damage and can kill you. |
 | Inventory | Select starting items and Karabons. Select P.Animal here to start with him. |
 | Extras | Adjust movement and text speed, enable the bomb workshop at other shops, or use Better P.Animal to mark a return point once recruited. Movement at 2× and retrying after death are experimental. |
 | Outfit | Choose a preset or change Bomberman and bomb colors independently. |
@@ -66,7 +66,7 @@ Guarde uma cópia do save e comece uma nova partida a cada seed. O projeto não 
 
 | Aba | O que você pode fazer |
 | --- | --- |
-| Randomizer | Escolher o perfil, a seed e as regras. Se começar com Pommy, o jogo pula o recrutamento e mantém a missão do anel da Honey. Bombas repetidas não custam ouro. Com Unpleasant Surprises, elas tiram meio coração sem matar o personagem. |
+| Randomizer | Escolher o perfil, a seed e as regras. Se começar com Pommy, o jogo pula o recrutamento e mantém a missão do anel da Honey. Bombas repetidas não custam ouro. Com Unpleasant Surprises, elas explodem sozinhas, tiram meio coração e podem matar o Bomberman. |
 | Inventário | Escolher os itens e Karabons iniciais. Marque P.Animal aqui para começar com ele. |
 | Extras | Ajustar a velocidade do personagem e dos textos, liberar a oficina em outras lojas ou usar Better P.Animal para marcar um ponto de retorno após recrutá-lo. A velocidade de 2× e o retorno ao morrer são experimentais. |
 | Traje | Escolher uma paleta pronta ou mudar as cores do Bomberman e da bomba separadamente. |
@@ -93,6 +93,10 @@ Run `python3 -m http.server 8080` from the repository root and open [localhost:8
 | `locales.js`, `language.js` | Website translations |
 
 The solver infers some room connections and does not simulate every puzzle, collision or fight. A modeled route still needs playtesting. The repository contains the web patcher and randomizer. The separate GBA toolchain used to compile the binary patches is outside its scope.
+
+### Progression tests
+
+Run `node test-progression.cjs /path/to/game.gba 12` for a quick check. Omit the last argument to generate 5,000 distinct seeds per language (EN and PT). The first 12 seeds per language also test 14 deliberate roadblocks each, including missing medals and a closed final arena. The script reads your ROM locally and writes no game files.
 
 For GitHub Pages, choose **Settings → Pages → Deploy from a branch → main → / (root)**. Keep personal game files outside the repository.
 

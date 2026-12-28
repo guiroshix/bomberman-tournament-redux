@@ -138,7 +138,8 @@ function solveRun(l,disabled=new Set()){
  add('Escavar e colocar medalhas',['duelo final',k('Youni'),...bases.slice(0,4).map(x=>'medalha/'+x)],['pedestal'])
  add('KameKing',['pedestal'],[k('KameKing'),'Fantasy'])
  boss(4,['pedestal','Power'])
- add('Max',['sala/Fantasy'],['Max vencido'])
+ add('Entrada da arena final',['sala/Fantasy',...(disabled.has('Sala 19:0')||disabled.has(passage('18:43','19:0'))?['Sala 19:0']:[])],['arena final'])
+ add('Max',['arena final'],['Max vencido'])
  add('BrainBomber',['Max vencido'],['BrainBomber vencido'])
  add('Max e BrainBomber',['BrainBomber vencido'],['final previsto'])
  for(const c of l.chests){

@@ -55,7 +55,7 @@ const help={
  vendor:'Com bônus ou preços alterados, o vendedor já anuncia os dois lados da vitrine.'
 }
 const fields=[]
-help.traps='Com bônus de loja ativos, tentar comprar uma bomba que você já tem não custa ouro. Com Unpleasant Surprises, ela explode e tira meio coração, sem tirar seu último ponto de vida.'
+help.traps='Com bônus de loja ativos, tentar comprar uma bomba que você já tem não custa ouro. Com Unpleasant Surprises, a bomba acende o pavio e explode sozinha. Você perde meio coração e pode morrer.'
 
 for(let [name,list,note] of groups){
  let box=document.createElement('div');box.className='box'
