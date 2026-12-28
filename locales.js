@@ -1,4 +1,6 @@
 const en={
+ "Passagens verificadas no mGBA":"Crossings tested in mGBA",
+ "Retornos testados após abrir a passagem pelo outro lado":"Return routes tested after opening the passage from the opposite side",
  "Passagens verificadas nesta revisão no mGBA":"Crossings tested in mGBA for this release",
  "Dica para a sala de gelo de Plasma":"Plasma ice room hint",
  "Com as portas internas liberadas, entre na sala escura e volte pela mesma abertura para sair do outro lado.":"With internal doors unlocked, enter the dark room and go back through the same opening to reach the other side.",

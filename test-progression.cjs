@@ -3,10 +3,10 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const read=n=>fs.readFileSync(path.join(__dirname,n+'.js'),'utf8')
 const patcher=read('patcher')
-const {patch,crc,patches,generate,hooks,art,itemNames,solveRun,passage,bases,verifyRun,analyze,explore,routes,ends,starts}=Function(
+const {patch,crc,patches,generate,hooks,art,itemNames,solveRun,passage,bases,trackerVersionOffset,verifyRun,analyze,explore,routes,ends,starts}=Function(
  patcher.slice(patcher.indexOf('const table='),patcher.indexOf('async function sha'))+';'+
  ['patch-data','assets','market','solver','randomizer'].map(read).join(';')+
- ';return {patch,crc,patches,generate,hooks,art,itemNames,solveRun,passage,bases,verifyRun,analyze,explore,routes,ends,starts}')()
+ ';return {patch,crc,patches,generate,hooks,art,itemNames,solveRun,passage,bases,trackerVersionOffset,verifyRun,analyze,explore,routes,ends,starts}')()
 const count=Number(process.argv[3]??5000)
 assert(process.argv[2]&&Number.isSafeInteger(count)&&count>0,'node test-progression.cjs /path/game.gba [seeds-per-language]')
 const src=new Uint8Array(fs.readFileSync(process.argv[2])),entry=patches.find(x=>x.crc===crc(src))
@@ -38,9 +38,16 @@ for(let lang of ['EN','PT']){
     const audit=analyze(log)
     assert.equal(audit.critical.length+audit.other.length,audit.pending.length)
     for(const edge of audit.critical)assert(edge.targets.length)
-    assert.equal(audit.pending.length+audit.tested.length,22)
+    assert.equal(audit.pending.length+audit.tested.length+audit.backtracks.length,22)
     assert(!audit.tested.some(e=>audit.pending.includes(e)))
-    const damage=[0x2fd150,0x2fd158,0x486004,0x486000,0x486001,0x3fe804,0x3fe831,0x3fe82a,0x3fe82b,0x3fea80,log.chests[0].a,0x483302,
+    assert.equal(new Set([...audit.pending,...audit.tested,...audit.backtracks]).size,22)
+    assert.equal(audit.backtracks.length,9)
+    const conservative=explore(new Set([...audit.pending,...audit.backtracks]))
+    for(const c of [...audit.checks,...audit.doors]){
+     assert(conservative[c.route.at(-1)]||c.route.at(-1)==='19:0')
+     for(let j=1;j<c.route.length;j++)assert(!audit.backtracks.includes(c.route[j-1]+' → '+c.route[j]))
+    }
+    const damage=[0x4a0000+trackerVersionOffset,0x2fd150,0x2fd158,0x486004,0x486000,0x486001,0x3fe804,0x3fe831,0x3fe82a,0x3fe82b,0x3fea80,log.chests[0].a,0x483302,
      ...(o.shop?[0x3fee08,0x3fe980,0x7ff220]:[]),...(o.prices?[0x485fe,0x48604,0x48798,0x488c4]:[]),
      ...(log.progression.warp?[0x3fe900,0x3fe918]:[])]
     for(const offset of damage){

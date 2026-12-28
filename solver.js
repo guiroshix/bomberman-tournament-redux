@@ -18,7 +18,9 @@ function room(c){
 // Direction matters. Reaching a boss does not prove that the return door opens.
 // Isolated mGBA crossings with a prepared loadout, not end-to-end clears.
 const testedDirections=["18:64 → 18:74", "5:44 → 5:34", "5:52 → 5:53", "9:92 → 9:93"]
-const pendingDirections=new Set(["15:62 → 15:72", "15:72 → 15:82", "15:81 → 15:80", "17:10 → 17:11", "17:34 → 17:33", "18:30 → 18:31", "18:47 → 18:46", "1:0 → 1:1", "1:1 → 1:11", "1:20 → 1:21", "1:72 → 1:71", "5:26 → 5:36", "5:35 → 5:34", "5:36 → 5:46", "5:51 → 5:50", "9:85 → 9:95", "9:92 → 9:91", "9:95 → 9:105"])
+// Tested by opening the opposite wall first. Never use these to discover a new room.
+const returnOnly=new Set(["17:10 → 17:11", "15:81 → 15:80", "18:30 → 18:31", "5:35 → 5:34", "5:51 → 5:50", "17:34 → 17:33", "1:20 → 1:21", "18:47 → 18:46", "1:72 → 1:71"])
+const pendingDirections=new Set(["15:62 → 15:72", "15:72 → 15:82", "1:0 → 1:1", "1:1 → 1:11", "5:26 → 5:36", "5:36 → 5:46", "9:85 → 9:95", "9:92 → 9:91", "9:95 → 9:105"])
 const direction=(x,y)=>x+' → '+y
 const uncertain=path=>path.slice(1).map((y,i)=>direction(path[i],y)).filter(e=>pendingDirections.has(e))
 function explore(disabled){
@@ -26,7 +28,7 @@ function explore(disabled){
  for(const [a,b,warp] of routes){
   if(disabled.has(passage(a,b)))continue
   for(const [x,y] of (warp===351?[[a,b]]:[[a,b],[b,a]])){
-   if(disabled.has(direction(x,y)))continue
+   if(returnOnly.has(direction(x,y))||disabled.has(direction(x,y)))continue
    if(!adj.has(x))adj.set(x,[])
    adj.get(x).push(y)
   }
@@ -84,7 +86,7 @@ function analyze(l){
   const cut=solveRun(l,new Set([edge]))
   critical.push({edge,targets:used.get(edge),blocksFinish:cut.missing.includes('final previsto')})
  }
- return {tested,pending,critical,other,essential,optional,checks,doors,
+ return {tested,backtracks:[...returnOnly],pending,critical,other,essential,optional,checks,doors,
   withoutRequiredChests:bases.filter(base=>!checks.some(c=>c.base===base&&c.required))}
 }
 
@@ -197,7 +199,7 @@ function solveRun(l,disabled=new Set()){
  for(const a of actions)if(!seen.has(a.id))blocked.push({at:a.id,needs:a.need.filter(f=>!inventory.has(f)),missingGold:Math.max(0,a.cost-gold)})
  const required=['final previsto','anel entregue','cópia',k('Ceedrun'),'Aqua','Power',...l.chests.map(c=>'baú/'+c.id)]
  const missing=required.filter(x=>!inventory.has(x))
- return {model:'0.9.16',ok:!missing.length&&!blocked.length,missing,blocked,layers,farm,warp,
+ return {model:'0.9.17',ok:!missing.length&&!blocked.length,missing,blocked,layers,farm,warp,
   goal:'Rota das quatro medalhas até Max e BrainBomber',
   assumptions:['Vitórias em lutas e minijogos','Arena repetível para obter ouro','Passagens inferidas do mapa e puzzles solucionáveis nas salas','O fogo do baú 5 não conta para o mínimo de Pretty','Sem simulação integral de colisões ou combate']}
 }
@@ -208,6 +210,7 @@ function verifyRun(b,l,hooks){
  function require(ok,label){if(!ok)throw new Error('Geração interrompida • '+label)}
  require(l.cityAccess.zeta===clearZeta(o)&&!!(b[0x3fe831]&128)===clearZeta(o),'tempestade em Zeta')
  require(l.progression.ok,'rota incompleta')
+ require(l.version===reduxVersion&&String.fromCharCode(...b.subarray(0x4a0000+trackerVersionOffset,0x4a0007+trackerVersionOffset))==='v'+reduxVersion,'versão do tracker')
  require(b[0x486004]===Number(!!(o.shop&&o.traps)),'Unpleasant Surprises')
  require(b[0x486000]===Number(o.animal!==false)&&b[0x486001]===Number(!!o.globalShop),'P.Animal / oficina')
  for(const [f,enabled] of [[0x11c,l.cityAccess.skipRadar],[0x11e,l.cityAccess.skipRadar],[0x123,l.cityAccess.skipDuel]])

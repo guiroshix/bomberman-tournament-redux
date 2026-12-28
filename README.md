@@ -1,6 +1,6 @@
 # Bomberman Tournament Redux Studio
 
-[Open Redux Studio](https://guiroshix.github.io/bomberman-tournament-redux/) · [Português](#português) · [Development](#development) · v0.9.16
+[Open Redux Studio](https://guiroshix.github.io/bomberman-tournament-redux/) · [Português](#português) · [Development](#development) · v0.9.17
 
 **Redux** updates the Adventure mode of *Bomberman Tournament* for GBA. Run from the start, switch bombs and Karabons in the field, and track progress in the Fun Tracker. The English script was revised using the Japanese dialogue.
 
@@ -93,6 +93,21 @@ Run `python3 -m http.server 8080` from the repository root and open [localhost:8
 | `locales.js`, `language.js` | Website translations |
 
 The solver infers some room connections and does not simulate every puzzle, collision or fight. A modeled route still needs playtesting. The repository contains the web patcher and randomizer. The separate GBA toolchain used to compile the binary patches is outside its scope.
+
+### 0.9.17 • Return paths and GBA colors
+
+Nine more routes were tested in mGBA with a prepared loadout. In each case we opened the passage from the far side, walked through it and walked back. The solver excludes these returns when finding a room for the first time. Eight directions still need testing with internal doors unlocked, nine with normal internal doors. The spoiler log lists them separately.
+
+The title screen, field, pause menu, save menu and Fun Tracker were checked at 240 × 160 on the English Alpha seed with four Libretro cores. The tracker now uses the same version number as the title and lighter secondary text. No LCD filter is baked into the ROM.
+
+| Core | Display settings checked |
+| --- | --- |
+| mGBA 0.11-199-0756cfb | Color Correction off and GBA |
+| gpSP v1.1.0-a9e1ace | Color Correction disabled and enabled |
+| VBA-M 2.1.3 115defb | LCD Color Filter disabled and enabled |
+| VBA Next v1.0.2 | Default output |
+
+**Em português** — O solver separa nove retornos que exigiram abrir a passagem pelo outro lado durante os testes. Para ver uma simulação das cores do portátil, experimente o núcleo mGBA com *Color Correction* em *GBA*. Deixe outros filtros de cor desligados para evitar aplicar a correção duas vezes. As capturas foram feitas em emuladores. Ainda falta comparar com uma tela física e concluir uma campanha do início ao fim.
 
 ### 0.9.16 playtest notes
 
