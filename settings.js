@@ -39,7 +39,7 @@ groups.push(['Vitrines e mistério',[
  'Escolha se quer esconder o produto, o preço ou os dois. O lojista também guarda segredo. A compra continua custando o mesmo.'])
 const help={
  sandstorm:'Com a passagem livre, a tempestade já terminou quando você chega a Zeta. Você pode atravessar a cidade sem equipar Youno. Vale para novos jogos.',
- world:'Com as oito cidades liberadas, você começa com Pommy. O mundo aberto também concede outros Karabons de exploração e pelo menos 4 níveis de fogo.',
+ world:'Com as oito cidades liberadas, você começa com Pommy. Se ele já estiver na equipe inicial, o jogo pula o recrutamento e mantém a missão do anel. O mundo aberto também concede outros Karabons de exploração e pelo menos 4 níveis de fogo.',
  loot:'Escolha se os itens só podem trocar de baú dentro da mesma fortaleza ou se também podem aparecer em outras.',
  stats:'Ao redistribuir os pontos, cada Karabon mantém o total que já tinha. No modo aleatório, cada atributo é sorteado separadamente e respeita o limite do Karabon.',
  shop:'Cada loja oferece um bônus diferente na compra da poção da direita. A câmera e os outros itens de missão ficam de fora.',
@@ -55,6 +55,8 @@ const help={
  vendor:'Com bônus ou preços alterados, o vendedor já anuncia os dois lados da vitrine.'
 }
 const fields=[]
+help.traps='Com bônus de loja ativos, tentar comprar uma bomba que você já tem não custa ouro. Com Unpleasant Surprises, ela explode e tira meio coração, sem tirar seu último ponto de vida.'
+
 for(let [name,list,note] of groups){
  let box=document.createElement('div');box.className='box'
  box.innerHTML='<h2>'+name+'</h2><div class=grid></div><p>'+note+'</p>'
@@ -82,6 +84,9 @@ for(let [name,list,note] of groups){
  if($('fields').childElementCount===1)btn.click()
  else box.hidden=true
 }
+const trapLabel=document.createElement('label')
+trapLabel.innerHTML='Bomba repetida na loja<select id=traps><option value=0>Cancelar sem cobrar</option><option value=1>Unpleasant Surprises</option></select><small class=help>'+help.traps+'</small>'
+$('shop').parentElement.after(trapLabel)
 // Manter a ordem dos códigos antigos, agrupando as passagens no painel Mundo.
 $('sandstorm').parentElement.after($('gates').parentElement)
 $('color').parentElement.hidden=true
@@ -103,7 +108,7 @@ $('clearKit').onclick=()=>{manualKit.clear();refresh()}
 $('kitDone').onclick=()=>navigate(0)
 function syncKit(o){
  const fixed=new Map()
- if(o.animal)fixed.set(517,'Better P.Animal')
+
  if(o.on){
   if(o.world)fixed.set(500,'Pommy')
   if(o.world===2)for(const i of [1,2,6,7,8,11,20])if(i!==1||!(o.quests&&o.ceed))fixed.set(500+i,'Mundo aberto')
@@ -115,14 +120,15 @@ function syncKit(o){
   $('why'+id).textContent=fixed.get(id)||''
  }
  $('kitCount').textContent=new Set([...manualKit,...fixed.keys()]).size+' de 35 selecionados'
- $('kitHelp').textContent=o.animal?'O P.Animal já faz parte da equipe porque Better P.Animal está ativo. Para tirar o Karabon do inventário inicial, desative essa opção em Extras.':'Você pode incluir P.Animal sem ativar o teleporte.'
+ $('kitHelp').textContent='Para começar com o P.Animal, marque o nome dele aqui. Better P.Animal muda a habilidade quando ele entra na equipe.'
 }
 function options(){
  const [mode,bombDye,bombHex,dyeNonce]=globalThis.dyeState?.()||['auto','original','#1db58b',0]
- return Object.assign({player:$('player').value.trim()||'Shirobon',bombDye,bombHex,dyeNonce,inventory:initialIDs.filter(id=>manualKit.has(id)),animal:$('animal').checked,globalShop:$('globalShop').checked,shiro:$('lookName').textContent===bombers[0].name,speed:+$('speed').value,skip:$('skip').checked,outfit:mode!=='auto'?Array.from(document.querySelectorAll('#swatches input'),e=>e.value):null,on:$('on').checked,retry:$('retry').checked,seed:$('seed').value.trim()||'Shirobon'},Object.fromEntries(fields.map(id=>[id,Number($(id).value)])))
+ return Object.assign({player:$('player').value.trim()||'Shirobon',bombDye,bombHex,dyeNonce,inventory:initialIDs.filter(id=>manualKit.has(id)),animal:$('animal').checked,startAnimal:manualKit.has(517),move:+$('move').value,traps:+$('traps').value,globalShop:$('globalShop').checked,shiro:$('lookName').textContent===bombers[0].name,speed:+$('speed').value,skip:$('skip').checked,outfit:mode!=='auto'?Array.from(document.querySelectorAll('#swatches input'),e=>e.value):null,on:$('on').checked,retry:$('retry').checked,seed:$('seed').value.trim()||'Shirobon'},Object.fromEntries(fields.map(id=>[id,Number($(id).value)])))
 }
 function refresh(){
  globalThis.previewDye?.()
+ $('traps').disabled=!Number($('shop').value)
  $('camera').disabled=$('ceed').disabled=!Number($('quests').value)
  $('warp').disabled=+$('world').value!==2
  $('warpInfo').textContent=$('warp').disabled?help.warp:'No mapa do Pommy, aperte A para ir à cidade ou segure R e aperte A para ir à base indicada. O atalho vale para as cinco primeiras cidades.'
@@ -131,7 +137,7 @@ function refresh(){
  last=null;$('spoiler').disabled=true;$('report').textContent='Gere a ROM para liberar o relatório.'
  let o=options();syncKit(o);showLog()
  $('mods').replaceChildren('Mods ativos')
- for(const title of ['Redux',o.inventory.length>0&&'Inventário inicial',o.animal&&'Better P.Animal',o.globalShop&&'Oficina global',$('preview').childElementCount&&'Fotos',o.on&&'Randomizer',o.on&&clearZeta(o)&&'Zeta sem tempestade',o.on&&o.world===2&&o.warp&&'Pommy nas fortalezas',$('lang').value==='PT'&&'PT-BR',o.retry&&'Recomeçar ao morrer',o.speed&&(originalText.get($('speed').selectedOptions[0].firstChild)||$('speed').selectedOptions[0].textContent),o.skip&&'Revelar texto com B',o.outfit&&(originalText.get($('lookName').firstChild)||$('lookName').textContent),o.bombDye!=='original'&&'Bomba colorida',o.on&&o.hideItems&&'Itens ocultos',o.on&&o.hidePrices&&'Preços ocultos']){
+ for(const title of ['Redux',o.inventory.length>0&&'Inventário inicial',o.animal&&'Better P.Animal',o.globalShop&&'Oficina global',$('preview').childElementCount&&'Fotos',o.on&&'Randomizer',o.on&&clearZeta(o)&&'Zeta sem tempestade',o.on&&o.world===2&&o.warp&&'Pommy nas fortalezas',$('lang').value==='PT'&&'PT-BR',o.retry&&'Recomeçar ao morrer',o.move&&['','1.25×','1.5×','2×'][o.move],o.on&&o.shop&&o.traps&&'Unpleasant Surprises',o.speed&&(originalText.get($('speed').selectedOptions[0].firstChild)||$('speed').selectedOptions[0].textContent),o.skip&&'Revelar texto com B',o.outfit&&(originalText.get($('lookName').firstChild)||$('lookName').textContent),o.bombDye!=='original'&&'Bomba colorida',o.on&&o.hideItems&&'Itens ocultos',o.on&&o.hidePrices&&'Preços ocultos']){
   if(title){let el=document.createElement('span');el.textContent=title;$('mods').append(el)}
  }
  $('mode').textContent=o.on?'Randomizer ligado • '+o.seed:'Randomizer desligado'
@@ -150,7 +156,7 @@ function profile(i){
 document.querySelectorAll('#profiles button').forEach((btn,i)=>btn.onclick=()=>profile(i))
 $('dice').onclick=()=>{$('seed').value=crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase();$('on').checked=true;refresh()}
 $('random').oninput=e=>{if(['shareCode','readFile'].includes(e.target.id))return;if(e.target.id!=='on')$('on').checked=true;refresh()}
-for(let id of ['retry','lang','file','speed','skip','animal','globalShop'])$(id).addEventListener('change',refresh)
+for(let id of ['retry','lang','file','move','speed','skip','animal','globalShop'])$(id).addEventListener('change',refresh)
 $('back').onclick=()=>{document.querySelector('nav button').click();window.scrollTo(0,0)}
 $('spoiler').onclick=()=>{if(!last)return;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:'application/json'}));a.download=last.name+'.json';a.click()}
 $('player').oninput=refresh
@@ -201,11 +207,12 @@ const toggles=['on','retry','animal','globalShop','skip','shiro']
 const selectors=[...fields,'speed']
 function cfg(){
  const o=options()
- return ['BT09',$('lang').value,o.seed,toggles.map(k=>+o[k]),selectors.map(k=>o[k]),o.outfit,o.inventory,dyeState()]
+ return ['BT09',$('lang').value,o.seed,toggles.map(k=>+o[k]),selectors.map(k=>o[k]),o.outfit,o.inventory,dyeState(),[o.move,o.traps]]
 }
 function loadCfg(data){
- if(!Array.isArray(data)||![6,7,8].includes(data.length))throw Error()
- const [v,lang,seed,flags,values,colors,kit=[],style]=data
+ if(!Array.isArray(data)||![6,7,8,9].includes(data.length))throw Error()
+ const [v,lang,seed,flags,values,colors,kit=[],style,extra=[0,0]]=data
+ if(!Array.isArray(extra)||extra.length!==2||![0,1,2,3].includes(extra[0])||![0,1].includes(extra[1]))throw Error()
  if(style!==undefined&&(!Array.isArray(style)||style.length!==4||!['auto','0','1','2','3','custom','random'].includes(style[0])||![...Object.keys(bombDyes),'random','custom'].includes(style[1])||!/^#[0-9a-f]{6}$/i.test(style[2])||!Number.isInteger(style[3])||style[3]<0||style[3]>4294967295))throw Error()
  if(!Array.isArray(kit)||kit.some(id=>!initialIDs.includes(id))||new Set(kit).size!==kit.length)throw Error()
  // Códigos até 0.9.6 preservam a tempestade original.
@@ -218,6 +225,8 @@ function loadCfg(data){
  if(!Array.isArray(values)||values.length!==selectors.length||!values.every((x,i)=>Number.isInteger(x)&&Array.from($(selectors[i]).options).some(e=>e.value===String(x))))throw Error()
  if(colors!==null&&(!Array.isArray(colors)||![6,7].includes(colors.length)||!colors.every(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c))))throw Error()
  manualKit.clear();kit.forEach(id=>manualKit.add(id))
+ if(data.length<9&&flags[2])manualKit.add(517)
+ $('move').value=extra[0];$('traps').value=extra[1]
  selectors.forEach((k,i)=>$(k).value=values[i])
  toggles.slice(0,-1).forEach((k,i)=>$(k).checked=!!flags[i])
  $('seed').value=seed;$('lang').value=lang;loadSuit(colors,flags.at(-1),style);$('lang').onchange();refresh()

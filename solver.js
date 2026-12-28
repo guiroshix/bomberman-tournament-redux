@@ -73,7 +73,7 @@ function solveRun(l,disabled=new Set()){
  for(const n of start.bomb==='All'?bombs:[start.bomb])inventory.add(n)
  const quest=new Map((l.quests||[]).map(x=>[x.location,x.id]))
  const reward=(place,orig)=>item(o.quests?quest.get(place):orig)
- add('Pommy',['Alpha'],['pommyStory',k('Pommy'),reward('Pommy',46)])
+ add('Pommy',['Alpha'],['pommyStory',...(l.skipPommy?[]:[k('Pommy')]),reward('Pommy',46)])
  add('Temmay I',['pommyStory'],['pedido',reward('Temmay I',44)])
  add('Honey',['I/46','pommyStory'],['anel entregue'])
  add('Louie',['pedido','I/44'],['foto feita',reward('Louie',45)])
@@ -187,7 +187,7 @@ function verifyRun(b,l,hooks){
  if(o.doors!==2)require(u(0x1718a)===0x78a0,'salas originais')
  require(u(0x3fe804)===l.start.money&&b[0x3fe803]===l.start.power&&b[0x3fe802]===l.start.count&&b[0x3fe800]===l.start.hearts*2,'kit inicial')
  const expected=new Set(o.inventory||[])
- if(o.animal!==false)expected.add(517)
+ 
  require(l.initial.length===expected.size&&l.initial.every(x=>expected.has(x.id)),'inventário inicial')
  for(let i=0;i<25;i++)require(b[0x3fea80+i]===Number(expected.has(500+i)),'Karabon inicial '+i)
  for(const id of expected)if(id<500){
@@ -195,6 +195,8 @@ function verifyRun(b,l,hooks){
   require(b[0x3fe808+(f>>3)]&(1<<(f&7)),'item inicial '+id)
  }
  const address=a=>u(a)+65536*u(a+2)-0x8000000
+ require(!!(b[0x3fe82a]&32)===!!(o.world||expected.has(500)),'recrutamento de Pommy')
+ require(!o.shop||[6,7].every(i=>l.shop[i].id<401||l.shop[i].id>405),'lojas de materiais')
  require(!!l.pommy===l.progression.warp,'aviso do Pommy')
  if(l.progression.warp){
   require(address(0x3dd5c)===0x3fe500&&address(0x21e038)===0x3fe600&&address(0x21e03c)===0x3fe620,'legenda do teleporte')

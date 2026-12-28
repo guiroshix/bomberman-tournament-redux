@@ -4,11 +4,13 @@
 
 Fan-made browser patcher and randomizer for the GBA adventure. The interface and the game each have their own English / Brazilian Portuguese selector. All ROM processing runs locally. No ROM, save, uploaded photo or emulator is bundled.
 
-## v0.9.13 · AI disclosure / Uso de IA
+## v0.9.14 · AI disclosure / Uso de IA
 
 I’m Guiroshix. AI generated all the code for this project in ChatGPT 6.3 Astra’s Work mode, with reasoning effort set to Medium. I didn’t write a single line of code. I started this project for education, ROM hacking research, development and entertainment. If you’re uncomfortable with AI, feel free to skip it.
 
 Eu sou o Guiroshix. Todo o código deste projeto foi gerado por IA no modo Work do ChatGPT 6.3 Astra, com esforço de raciocínio médio. Não escrevi nenhuma linha do código. Criei o projeto para fins de ensino, pesquisa em ROM hacking, desenvolvimento e entretenimento. Se o uso de IA te incomoda, fique à vontade para não jogar.
+
+The title screen and Fun Tracker show v0.9.14. Better P.Animal now changes the ability independently of Starting Inventory. Select P.Animal there to start with him. Extras has walking and running multipliers up to 2× (experimental). Randomizer seeds that start with Pommy skip his recruitment while preserving Honey's quest. Duplicate bomb purchases cost no gold. Optional Unpleasant Surprises inflict half a heart of nonlethal damage instead.
 
 The Fun Tracker shows the version. Press SELECT on the in-game save screen.
 
