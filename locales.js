@@ -1,4 +1,5 @@
 const en={
+"Todo mundo é bem-vindo pra testar, dar sugestões ou só espiar o código. Se projetos com IA não são a sua praia, tudo bem. A opção de fechar a aba já vem desbloqueada desde o início. 😉": "Everyone’s welcome to try it out, suggest changes or just browse the code. If AI projects aren’t your thing, that’s fine. The option to close the tab is unlocked from the start. 😉", "Todo o respeito a quem faz ROM hacking à mão. Este projeto é um experimento de fã, sem intenção de desmerecer esse trabalho.": "Much respect to everyone who does ROM hacking by hand. This fan experiment is meant to explore what’s possible without taking anything away from their work.",
 
  "O Randomizer é opcional. Ative para embaralhar recompensas e mudar as rotas. Inventário, Extras e Traje também funcionam com ele desligado.": "The Randomizer is optional. Enable it to shuffle rewards and change routes. Inventory, Extras and Outfit also work with it off.",
  "Ajuste o ritmo da aventura, as habilidades e as lojas. Todas as opções desta aba funcionam com ou sem o Randomizer.": "Adjust the pace of the adventure, abilities and shops. All options here work with or without the Randomizer."
