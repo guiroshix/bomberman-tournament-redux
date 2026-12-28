@@ -20,11 +20,11 @@ const groups=[
  ['fire','Fogo','1|2|3|4|5|Surpresa'],
  ['money','Ouro','0|50|100|250|500|Surpresa'],
  ['color','Traje em campo','Shirobon / White Bomber|Surpresa|Akabon / Red Bomber|Aobon / Blue Bomber|Kurobon / Black Bomber']],
- 'Surpresa sorteia o valor uma vez por seed. Na aba Traje, escolha as cores do Bomberman e da bomba.']
+ 'Se escolher Surpresa, o valor é sorteado uma vez por seed. Para mudar as cores do Bomberman e da bomba, abra a aba Traje.']
 ]
 groups.push(['Missões e atalhos',[
  ['quests','Missões de Alpha e oficina','Originais|Misturar prêmios e receitas'],
- ['gates','Passagens bloqueadas em Alpha e Beta','Originais|Liberar os dois|Dispensar a cena do radar|Dispensar a luta de Karabons'],
+ ['gates','Passagens bloqueadas em Alpha e Beta','Originais|Liberar as duas|Dispensar a cena do radar|Dispensar a luta de Karabons'],
  ['icons','Ícones da loja','Originais sem bônus|Usar desenhos do inventário'],
  ['camera','Câmera','Fixa com Temmay|Pommy ou Temmay|Qualquer ponto acessível'],
  ['ceed','Prêmio do Ceedrun','Original|Misturar Karabon e itens'],
@@ -35,23 +35,23 @@ groups.push(['Vitrines e mistério',[
  ['hideItems','Produtos','Mostrar|Ocultar com ?'],
  ['hidePrices','Preços nas etiquetas','Mostrar|Ocultar com ???'],
  ['advice','Conselho do lojista','Sem opinião|Comentar o custo-benefício'],
- ['vendor','Fala do vendedor com a loja original','Padrão|Anunciar os dois lados']],
- 'Você pode esconder o produto, o preço ou os dois. O vendedor respeita o mistério. Os itens e o valor cobrado continuam os mesmos.'])
+ ['vendor','Diálogo nas lojas sem alterações','Padrão|Anunciar os dois lados']],
+ 'Escolha se quer esconder o produto, o preço ou os dois. O lojista também guarda segredo. A compra continua custando o mesmo.'])
 const help={
  sandstorm:'Com a passagem livre, a tempestade já terminou quando você chega a Zeta. Você pode atravessar a cidade sem equipar Youno. Vale para novos jogos.',
  world:'Com as oito cidades liberadas, você começa com Pommy. O mundo aberto também concede outros Karabons de exploração e pelo menos 4 níveis de fogo.',
- loot:'Por fortaleza mantém cada item na sua fortaleza de origem. Entre fortalezas permite que ele apareça em outra.',
- stats:'Redistribuir mantém o total de pontos de cada Karabon. Aleatório sorteia cada atributo até o limite daquele Karabon.',
- shop:'Cada vitrine da direita oferece um bônus diferente junto com a medicina. A câmera e os outros itens de missão ficam fora dessa vitrine.',
+ loot:'Escolha se os itens só podem trocar de baú dentro da mesma fortaleza ou se também podem aparecer em outras.',
+ stats:'Ao redistribuir os pontos, cada Karabon mantém o total que já tinha. No modo aleatório, cada atributo é sorteado separadamente e respeita o limite do Karabon.',
+ shop:'Cada loja oferece um bônus diferente na compra da poção da direita. A câmera e os outros itens de missão ficam de fora.',
  fire:'Se os itens ficarem na fortaleza de origem, o site aumenta o fogo inicial de 1 para 2 quando necessário para chegar a Pretty.',
  quests:'Mistura os prêmios de Pommy, Temmay e Louie. Também muda qual bomba você recebe por cada material na oficina.',
  gates:'Escolha se a cena do radar e a luta de Karabons são obrigatórias para passar.',
  icons:'Com bônus ativos, o desenho já mostra o prêmio da compra. Esta opção também troca os desenhos dos produtos comuns quando não há bônus.',
- camera:'O sorteio evita deixar a câmera atrás da própria missão de fotografar Louie.',
+ camera:'O sorteio deixa a câmera em um lugar que você consegue alcançar sem precisar da foto do Louie.',
  ceed:'Depois da batalha, você pode receber outro prêmio. Nesse caso, Ceedrun aparece em outro ponto do sorteio.',
  trade:'Disponível ao misturar as missões, o prêmio de Ceedrun e os bônus das lojas. Se faltar ouro para comprar os dois produtos, a loja fica fora da troca.',
  warp:'Escolha Mundo aberto + habilidades na categoria Mundo para liberar esta opção.',
- advice:'O lojista avalia o preço e o tipo de item. Ele não sabe o que você já tem no inventário.',
+ advice:'O lojista dá um palpite com base no preço e no tipo de item, sem levar em conta o que você já tem.',
  vendor:'Com bônus ou preços alterados, o vendedor já anuncia os dois lados da vitrine.'
 }
 const fields=[]
@@ -115,7 +115,7 @@ function syncKit(o){
   $('why'+id).textContent=fixed.get(id)||''
  }
  $('kitCount').textContent=new Set([...manualKit,...fixed.keys()]).size+' de 35 selecionados'
- $('kitHelp').textContent=o.animal?'Better P.Animal inclui P.Animal automaticamente. Para removê-lo, desligue a habilidade em Extras.':'Você pode incluir P.Animal sem ativar o teleporte.'
+ $('kitHelp').textContent=o.animal?'O P.Animal já faz parte da equipe porque Better P.Animal está ativo. Para tirar o Karabon do inventário inicial, desative essa opção em Extras.':'Você pode incluir P.Animal sem ativar o teleporte.'
 }
 function options(){
  const [mode,bombDye,bombHex,dyeNonce]=globalThis.dyeState?.()||['auto','original','#1db58b',0]

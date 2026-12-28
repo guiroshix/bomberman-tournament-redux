@@ -76,3 +76,19 @@ select,#fields select,.patch select{font-family:Arial,sans-serif!important;line-
 .patch h2{font-size:23px}.patch #drop{margin:14px 0;padding:12px}
 @media(max-width:1100px){.shuffleIntro{display:block}.shuffleIntro button{margin-top:10px}}
 @media(max-width:710px){.intro h1{font-size:23px}.intro p{font-size:14px}.intro{margin:0 0 12px}.shuffleIntro{padding:12px;margin-top:10px}.shuffleIntro button{padding:6px 10px}#changes table{font-size:12px}#changes td,#changes th{padding:8px 4px}.patch h2{font-size:21px}}
+
+.guideList{margin:16px 0;border:1px solid var(--edge);border-radius:13px;background:#151f3d;overflow:hidden}
+.intro .guideList .guideBlock{background:none;border:0;border-bottom:1px solid var(--edge);margin:0;padding:0 15px}
+.intro .guideList .guideBlock:last-child{border:0}
+.intro .guideList .guideBlock summary{display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer;color:#dfe7ff;list-style:none;font:650 15px/1.35 system-ui}
+.guideList summary::-webkit-details-marker{display:none}
+.intro .guideList .guideBlock summary:before{content:'+';color:var(--gold);font:800 18px monospace}
+.intro .guideList .guideBlock[open] summary:before{content:'−'}
+.guideList summary:hover,.guideList summary:focus-visible{background:#20315a}
+.intro .guideList details[open]{padding-bottom:14px}
+.guideList h3{font-size:15px;color:#ffbbd5;line-height:1.4;margin:14px 0 4px}
+.guideList .story h3:first-child{margin-top:2px}
+.guideList p{font-size:14px;line-height:1.6;margin:3px 0 10px}
+.guideList button{padding:8px 12px;font-size:14px}
+.toPatch{display:inline-block;color:var(--gold);font-size:14px;font-weight:700;padding:3px 0}
+@media(max-width:710px){.intro .guideList .guideBlock{padding-inline:10px}.intro .guideList .guideBlock summary{font-size:14px}.guideList{margin:10px 0}}
