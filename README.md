@@ -1,6 +1,6 @@
 # Bomberman Tournament Redux Studio
 
-[Open Redux Studio](https://guiroshix.github.io/bomberman-tournament-redux/) · [Português](#português) · [Development](#development) · v0.9.15
+[Open Redux Studio](https://guiroshix.github.io/bomberman-tournament-redux/) · [Português](#português) · [Development](#development) · v0.9.16
 
 **Redux** updates the Adventure mode of *Bomberman Tournament* for GBA. Run from the start, switch bombs and Karabons in the field, and track progress in the Fun Tracker. The English script was revised using the Japanese dialogue.
 
@@ -94,9 +94,17 @@ Run `python3 -m http.server 8080` from the repository root and open [localhost:8
 
 The solver infers some room connections and does not simulate every puzzle, collision or fight. A modeled route still needs playtesting. The repository contains the web patcher and randomizer. The separate GBA toolchain used to compile the binary patches is outside its scope.
 
+### 0.9.16 playtest notes
+
+The spoiler log now separates unverified crossings on the route to the ending, chest detours and directions outside the listed routes. Room numbers use map:room. One direction never certifies the reverse. The search prefers routes with fewer unverified crossings, then shorter routes.
+
+In isolated mGBA tests, four of the 22 previously unverified directions were crossed with both original and unlocked internal doors. A fifth was crossed with internal doors unlocked. The remaining directions are still listed in the log. These tests used prepared rooms and equipment. Combat tests included health refills and reached all four medals and the credits. A full campaign from a clean save is still needed.
+
+**Em português** — O spoiler log separa as passagens pendentes no caminho do final, nos desvios para baús e fora das rotas indicadas. A seta indica o sentido testado. Das 22 pendências anteriores, quatro foram verificadas nos dois modos de portas internas e uma quinta com as portas liberadas. Os testes usaram salas e equipamentos preparados. Os combates tiveram reposição de vida. Ainda falta validar campanhas completas com um save novo.
+
 ### Progression tests
 
-Run `node test-progression.cjs /path/to/game.gba 12` for a quick check. Omit the last argument to generate 5,000 distinct seeds per language (EN and PT). The first 12 seeds per language also test 14 deliberate roadblocks each, including missing medals and a closed final arena. The script reads your ROM locally and writes no game files.
+Run `node test-progression.cjs /path/to/game.gba 12` for a quick check. Omit the last argument to generate 5,000 distinct seeds per language (EN and PT). The first 12 seeds per language also test 18 deliberate roadblocks each, including missing medals and a closed final arena. It also checks directional paths and deliberately corrupts copies of shop, warp, event and item data to verify that generation fails safely. The script reads your ROM locally and writes no game files.
 
 For GitHub Pages, choose **Settings → Pages → Deploy from a branch → main → / (root)**. Keep personal game files outside the repository.
 

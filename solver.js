@@ -15,20 +15,32 @@ function room(c){
  const k=[1,5,c.y<30?7:c.y<70?8:9,c.y<50?17:15,18][c.d]
  return k+':'+(Math.floor(c.y/10)*10+Math.floor(c.x/15))
 }
+// Direction matters. Reaching a boss does not prove that the return door opens.
+// Isolated mGBA crossings with a prepared loadout, not end-to-end clears.
+const testedDirections=["18:64 → 18:74", "5:44 → 5:34", "5:52 → 5:53", "9:92 → 9:93"]
+const pendingDirections=new Set(["15:62 → 15:72", "15:72 → 15:82", "15:81 → 15:80", "17:10 → 17:11", "17:34 → 17:33", "18:30 → 18:31", "18:47 → 18:46", "1:0 → 1:1", "1:1 → 1:11", "1:20 → 1:21", "1:72 → 1:71", "5:26 → 5:36", "5:35 → 5:34", "5:36 → 5:46", "5:51 → 5:50", "9:85 → 9:95", "9:92 → 9:91", "9:95 → 9:105"])
+const direction=(x,y)=>x+' → '+y
+const uncertain=path=>path.slice(1).map((y,i)=>direction(path[i],y)).filter(e=>pendingDirections.has(e))
 function explore(disabled){
  const adj=new Map(),paths={}
  for(const [a,b,warp] of routes){
   if(disabled.has(passage(a,b)))continue
   for(const [x,y] of (warp===351?[[a,b]]:[[a,b],[b,a]])){
+   if(disabled.has(direction(x,y)))continue
    if(!adj.has(x))adj.set(x,[])
    adj.get(x).push(y)
   }
  }
- for(const start of starts){
-  if(disabled.has('Sala '+start))continue
-  const q=[start];paths[start]=[start]
-  for(const n of q)for(const m of adj.get(n)||[])
-   if(!paths[m]&&!disabled.has('Sala '+m)){paths[m]=paths[n].concat(m);q.push(m)}
+ // Minimize unverified crossings first and walking distance second.
+ const risk={},q=[]
+ for(const start of starts)if(!disabled.has('Sala '+start)){
+  q.push(start);paths[start]=[start];risk[start]=0
+ }
+ for(const n of q)for(const m of adj.get(n)||[]){
+  if(disabled.has('Sala '+m))continue
+  const cost=risk[n]+Number(pendingDirections.has(direction(n,m)))
+  if(paths[m]&&(risk[m]<cost||risk[m]===cost&&paths[m].length<=paths[n].length+1))continue
+  risk[m]=cost;paths[m]=paths[n].concat(m);q.push(m)
  }
  return paths
 }
@@ -38,6 +50,10 @@ function inspectLayout(b,l,require){
   let h=0
   for(let i=a;i<a+n;i++)h=(Math.imul(h,31)+b[i])>>>0
   require(h===expected,'mapa, passagem ou porta em '+a.toString(16))
+ }
+ // Both ice exits must still point to the correct side after patching.
+ for(const [offset,x,facing] of [[0x2fd150,28,3],[0x2fd158,46,1]]){
+  require([x,0,95,0,facing,1,9,0].every((v,i)=>b[offset+i]===v),'Plasma '+offset.toString(16))
  }
  require(l.chests.length===26&&new Set(l.chests.map(c=>c.id)).size===26,'quantidade de baús')
  for(const c of l.chests){
@@ -55,13 +71,26 @@ function analyze(l){
   ;(blocked?essential:optional).push(id)
  }
  const checks=l.chests.map(c=>({id:c.id,base:c.base,room:room(c),route:paths0[room(c)],required:essential.includes(c.base+' #'+c.id)}))
- return {pending:["15:62 → 15:72", "15:72 → 15:82", "15:81 → 15:80", "17:10 → 17:11", "17:34 → 17:33", "18:30 → 18:31", "18:47 → 18:46", "18:64 → 18:74", "1:0 → 1:1", "1:1 → 1:11", "1:20 → 1:21", "1:72 → 1:71", "5:26 → 5:36", "5:35 → 5:34", "5:44 → 5:34", "5:36 → 5:46", "5:51 → 5:50", "5:52 → 5:53", "9:85 → 9:95", "9:92 → 9:91", "9:92 → 9:93", "9:95 → 9:105"],essential,optional,checks,doors:ends.map((id,d)=>({base:bases[d],route:d<4?paths0[id].concat(arenas[d],awards[d]):paths0[id].concat('19:0')})),
+ const doors=ends.map((id,d)=>({base:bases[d],route:d<4?paths0[id].concat(arenas[d],awards[d]):paths0[id].concat('19:0')}))
+ const used=new Map()
+ for(const c of [...checks,...doors])for(const edge of uncertain(c.route)){
+  if(!used.has(edge))used.set(edge,[])
+  used.get(edge).push(c.id?c.base+' #'+c.id:c.base)
+ }
+ const tested=[...testedDirections],pending=[...pendingDirections],critical=[],other=[]
+ if(l.options.doors===2)tested.push(...pending.splice(pending.indexOf('9:92 → 9:91'),1))
+ for(const edge of pending){
+  if(!used.has(edge)){other.push(edge);continue}
+  const cut=solveRun(l,new Set([edge]))
+  critical.push({edge,targets:used.get(edge),blocksFinish:cut.missing.includes('final previsto')})
+ }
+ return {tested,pending,critical,other,essential,optional,checks,doors,
   withoutRequiredChests:bases.filter(base=>!checks.some(c=>c.base===base&&c.required))}
 }
 
 // Uma ação só pode usar fatos adquiridos em etapas anteriores.
 function solveRun(l,disabled=new Set()){
- const paths=[...disabled].some(x=>x.includes("↔")||x.startsWith("Sala "))?explore(disabled):paths0
+ const paths=[...disabled].some(x=>x.includes("↔")||x.includes(" → ")||x.startsWith("Sala "))?explore(disabled):paths0
  const o=l.options, start=l.start, names=l.stats.map(s=>s.name)
  const inventory=new Set(['Alpha','Normal']),seen=new Set(),layers=[],actions=[]
  const k=n=>'K/'+n, item=id=>id>=500?k(names[id-500]):id>=400?bombs[id-400]:'I/'+id
@@ -98,7 +127,7 @@ function solveRun(l,disabled=new Set()){
   add(steps[d],[base,...gates[d]],['acesso/'+base])
   add('Porta de '+base,['acesso/'+base,...(paths[ends[d]]?[]:['Sala '+ends[d]]),...need,...(o.doors?[]:[k(guards[d])])],['sala/'+base])
   if(d<4){
-   const connected=(a,b)=>routes.some(([x,y])=>passage(x,y)===passage(a,b))&&!disabled.has(passage(a,b))&&!disabled.has('Sala '+b)
+   const connected=(a,b)=>routes.some(([x,y])=>passage(x,y)===passage(a,b))&&!disabled.has(passage(a,b))&&!disabled.has(direction(a,b))&&!disabled.has('Sala '+b)
    const arena=arenas[d],award=awards[d]
    add('Chefe de '+base,['sala/'+base,...(connected(ends[d],arena)?[]:['Sala '+arena])],['vitória/'+base])
    add('Acesso à medalha de '+base,['vitória/'+base,...(connected(arena,award)?[]:['Sala '+award])],['prêmio/'+base])
@@ -138,7 +167,7 @@ function solveRun(l,disabled=new Set()){
  add('Escavar e colocar medalhas',['duelo final',k('Youni'),...bases.slice(0,4).map(x=>'medalha/'+x)],['pedestal'])
  add('KameKing',['pedestal'],[k('KameKing'),'Fantasy'])
  boss(4,['pedestal','Power'])
- add('Entrada da arena final',['sala/Fantasy',...(disabled.has('Sala 19:0')||disabled.has(passage('18:43','19:0'))?['Sala 19:0']:[])],['arena final'])
+ add('Entrada da arena final',['sala/Fantasy',...(disabled.has('Sala 19:0')||disabled.has(direction('18:43','19:0'))||disabled.has(passage('18:43','19:0'))?['Sala 19:0']:[])],['arena final'])
  add('Max',['arena final'],['Max vencido'])
  add('BrainBomber',['Max vencido'],['BrainBomber vencido'])
  add('Max e BrainBomber',['BrainBomber vencido'],['final previsto'])
@@ -168,7 +197,7 @@ function solveRun(l,disabled=new Set()){
  for(const a of actions)if(!seen.has(a.id))blocked.push({at:a.id,needs:a.need.filter(f=>!inventory.has(f)),missingGold:Math.max(0,a.cost-gold)})
  const required=['final previsto','anel entregue','cópia',k('Ceedrun'),'Aqua','Power',...l.chests.map(c=>'baú/'+c.id)]
  const missing=required.filter(x=>!inventory.has(x))
- return {model:'0.9',ok:!missing.length&&!blocked.length,missing,blocked,layers,farm,warp,
+ return {model:'0.9.16',ok:!missing.length&&!blocked.length,missing,blocked,layers,farm,warp,
   goal:'Rota das quatro medalhas até Max e BrainBomber',
   assumptions:['Vitórias em lutas e minijogos','Arena repetível para obter ouro','Passagens inferidas do mapa e puzzles solucionáveis nas salas','O fogo do baú 5 não conta para o mínimo de Pretty','Sem simulação integral de colisões ou combate']}
 }
@@ -179,8 +208,21 @@ function verifyRun(b,l,hooks){
  function require(ok,label){if(!ok)throw new Error('Geração interrompida • '+label)}
  require(l.cityAccess.zeta===clearZeta(o)&&!!(b[0x3fe831]&128)===clearZeta(o),'tempestade em Zeta')
  require(l.progression.ok,'rota incompleta')
+ require(b[0x486004]===Number(!!(o.shop&&o.traps)),'Unpleasant Surprises')
+ require(b[0x486000]===Number(o.animal!==false)&&b[0x486001]===Number(!!o.globalShop),'P.Animal / oficina')
+ for(const [f,enabled] of [[0x11c,l.cityAccess.skipRadar],[0x11e,l.cityAccess.skipRadar],[0x123,l.cityAccess.skipDuel]])
+  require(!!(b[0x3fe808+(f>>3)]&(1<<(f&7)))===enabled,'evento '+f)
+ if(o.shop)for(let i=0;i<8;i++){
+  const a=0x3fee00+i*12
+  require(u(a)===0x2100+i&&u(a+2)===0x4b01&&u(a+4)===0x4718&&u(a+8)===u(0x4a0014)&&u(a+10)===u(0x4a0016),'loja '+i)
+ }
+ if(o.prices)for(const [i,a] of [0x485fe,0x48656,0x486ae,0x48706,0x48798,0x487ca,0x48828,0x488c0].entries()){
+  const price=l.shop[i].price
+  const v=new DataView(b.buffer,b.byteOffset,b.length)
+  require(i===4||i===7?v.getInt32(a,true)===price-1&&v.getInt32(a+4,true)===-price:b[a]===price-1&&b[a+6]===price,'preço '+i)
+ }
  inspectLayout(b,l,require)
- for(const id of ['tracker','menus','labels'+l.lang,'start','extra',...(o.doors?['doors']:[]),...(o.doors===2?['rooms']:[]),...(o.quests?['camera','photo']:[]),...(o.shop?['shop','shelf']:[]),...(o.world?['towns']:[]),...(l.progression.warp?['bases']:[])]){
+ for(const id of [...(o.retry?['retry']:[]),'tracker','menus','labels'+l.lang,'start','extra',...(o.doors?['doors']:[]),...(o.doors===2?['rooms']:[]),...(o.quests?['camera','photo']:[]),...(o.shop?['shop','shelf']:[]),...(o.world?['towns']:[]),...(l.progression.warp?['bases']:[])]){
   for(const [a,v] of hooks[id])require(v.every((x,i)=>x===b[a+i]||(o.shop&&id!=='shelf'&&hooks.shelf.some(([base,bytes])=>a+i>=base&&a+i<base+bytes.length))),'rotina '+id)
  }
  require(u(0x6d3a8)===0x2834&&b[0x6d3aa]===64,'porta de Fantasy')
@@ -208,7 +250,7 @@ function verifyRun(b,l,hooks){
    require(b[p+26]===255&&label.includes(row.town)&&(i<5?label.includes('R+\xaa: '+bases[i]):!label.includes('R+')),'destino '+row.town)
   }
  }
- if(l.progression.warp)for(let i=0;i<5;i++)require(u(0x3fe910+2*i)===0x170+i,'viagem de Pommy')
+ if(l.progression.warp)for(let i=0;i<13;i++)require(u(0x3fe900+2*i)===(i<8?0x175+i:0x170+i-8),'viagem de Pommy')
  for(const [i,c] of l.chests.entries()){
   require(b[c.a]===c.item&&b[0x483302+3*i]===c.item,'baú '+c.id)
   if(c.karabon)require(u(0x3fe940+2*l.stats.findIndex(s=>s.name===c.karabon))===384+c.id,'Karabon do baú')

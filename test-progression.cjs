@@ -3,10 +3,10 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const read=n=>fs.readFileSync(path.join(__dirname,n+'.js'),'utf8')
 const patcher=read('patcher')
-const {patch,crc,patches,generate,hooks,art,itemNames,solveRun,passage,bases}=Function(
+const {patch,crc,patches,generate,hooks,art,itemNames,solveRun,passage,bases,verifyRun,analyze,explore,routes,ends,starts}=Function(
  patcher.slice(patcher.indexOf('const table='),patcher.indexOf('async function sha'))+';'+
  ['patch-data','assets','market','solver','randomizer'].map(read).join(';')+
- ';return {patch,crc,patches,generate,hooks,art,itemNames,solveRun,passage,bases}')()
+ ';return {patch,crc,patches,generate,hooks,art,itemNames,solveRun,passage,bases,verifyRun,analyze,explore,routes,ends,starts}')()
 const count=Number(process.argv[3]??5000)
 assert(process.argv[2]&&Number.isSafeInteger(count)&&count>0,'node test-progression.cjs /path/game.gba [seeds-per-language]')
 const src=new Uint8Array(fs.readFileSync(process.argv[2])),entry=patches.find(x=>x.crc===crc(src))
@@ -15,7 +15,14 @@ const opts={"player":"Shirobon","bombDye":"original","bombHex":"#1db58b","dyeNon
 for(let lang of ['EN','PT']){
  const base=patch(src,Buffer.from(entry.data[lang],'base64'))
  for(let i=0;i<count;i++){
-  let o={...opts,seed:'R15-'+lang+'-'+i,world:i%3,move:i%4,doors:i%3,retry:!!(i%2),sandstorm:Math.floor(i/3)%3,traps:i%2,shop:1,bomb:i%7,inventory:[[],[500],[517],[403,404],[500,517]][i%5],money:500,trade:1,ceed:1,quests:1,warp:1}
+  // Independent streams avoid always pairing the same world and door modes.
+  let state=(0x9e3779b9^i)>>>0
+  const pick=n=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return Math.floor(state/4294967296*n)}
+  const o={...opts,seed:'R16-'+lang+'-'+i,world:pick(3),move:pick(4),doors:pick(3),retry:!!pick(2),
+   sandstorm:pick(3),traps:pick(2),shop:pick(2),bomb:pick(8)-1,loot:pick(3),kara:pick(3),prices:pick(3),
+   inventory:[[],[500],[517],[403,404],[500,517],[44,46,37,39,41],[501,504,509]][pick(7)],
+   money:[0,50,100,250,500,-1][pick(6)],fire:pick(5)+1,trade:pick(2),ceed:pick(2),quests:pick(2),warp:pick(2),
+   camera:pick(3),gates:pick(4),globalShop:!!pick(2),animal:!!pick(2),hidePrices:pick(2),hideItems:pick(2)}
   const rom=base.slice(); if(i%1000===0)console.log(lang,i)
   try{
    const log=generate(rom,o,lang,hooks,art,itemNames)
@@ -24,7 +31,25 @@ for(let lang of ['EN','PT']){
    assert.equal(log.skipPommy,!!(o.world||o.inventory.includes(500)))
    assert.equal(rom[0x486004],Number(!!(o.on&&o.shop&&o.traps)))
    if(i<12){
-    const cuts=['Sala 19:0',passage('18:43','19:0'),'Max','BrainBomber','Escavar e colocar medalhas',
+    for(const [a,b] of routes){
+     const paths=explore(new Set([a+' → '+b]))
+     for(const path of Object.values(paths))assert(!path.some((x,j)=>x===a&&path[j+1]===b))
+    }
+    const audit=analyze(log)
+    assert.equal(audit.critical.length+audit.other.length,audit.pending.length)
+    for(const edge of audit.critical)assert(edge.targets.length)
+    assert.equal(audit.pending.length+audit.tested.length,22)
+    assert(!audit.tested.some(e=>audit.pending.includes(e)))
+    const damage=[0x2fd150,0x2fd158,0x486004,0x486000,0x486001,0x3fe804,0x3fe831,0x3fe82a,0x3fe82b,0x3fea80,log.chests[0].a,0x483302,
+     ...(o.shop?[0x3fee08,0x3fe980,0x7ff220]:[]),...(o.prices?[0x485fe,0x48604,0x48798,0x488c4]:[]),
+     ...(log.progression.warp?[0x3fe900,0x3fe918]:[])]
+    for(const offset of damage){
+     const mask=offset===0x3fe831?128:offset===0x3fe82a?32:offset===0x3fe82b?16:1
+     rom[offset]^=mask
+     assert.throws(()=>verifyRun(rom,log,hooks),undefined,offset.toString(16))
+     rom[offset]^=mask
+    }
+    const cuts=['Sala 19:0','18:43 → 19:0','9:92 → 9:93','1:11 → 1:1','15:72 → 15:62',passage('18:43','19:0'),'Max','BrainBomber','Escavar e colocar medalhas',
      ...bases.map(b=>'Porta de '+b),...bases.slice(0,4).map(b=>'Medalha de '+b)]
     for(const id of cuts)assert(solveRun(log,new Set([id])).missing.includes('final previsto'),id)
    }

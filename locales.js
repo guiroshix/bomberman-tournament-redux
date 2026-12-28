@@ -1,4 +1,11 @@
 const en={
+ "Passagens verificadas nesta revisão no mGBA":"Crossings tested in mGBA for this release",
+ "Dica para a sala de gelo de Plasma":"Plasma ice room hint",
+ "Com as portas internas liberadas, entre na sala escura e volte pela mesma abertura para sair do outro lado.":"With internal doors unlocked, enter the dark room and go back through the same opening to reach the other side.",
+ "A confirmar para chegar ao final":"Unverified crossings needed to finish",
+ "Outras passagens a confirmar nas rotas dos baús":"Other unverified crossings on chest routes",
+ "Passagens não confirmadas fora destas rotas":"Unverified crossings outside these routes",
+ "Entrada da arena final":"Final arena entrance",
 
  "Tenho muita admiração por quem faz ROM hacking à mão. Às vezes, pra gente ler uma única frase em português, alguém precisou descobrir como o jogo guarda os textos, desenhar os acentos e ainda dar um jeito de fazer tudo caber na caixa de diálogo. É um trabalho que exige paciência, criatividade e um conhecimento enorme do jogo. A escolha de usar IA neste projeto não tem a intenção de ofender ninguém nem de diminuir o valor desse trabalho.": "I have a lot of admiration for people who do ROM hacking by hand. Sometimes, for us to read a single line in Portuguese, someone had to figure out how the game stores text, draw the accent marks and find a way to fit it all into the dialogue box. That takes patience, creativity and a deep understanding of the game. My decision to use AI for this project isn’t meant to offend anyone or diminish the value of that work.",
  "Todo mundo é bem-vindo pra testar, dar sugestões ou só espiar o código. Se projetos com IA não são a sua praia, tudo bem.": "Everyone’s welcome to try it out, suggest changes or just browse the code. If AI projects aren’t your thing, that’s fine.",
@@ -431,6 +438,7 @@ const en={
  "O P.Animal já faz parte da equipe porque Better P.Animal está ativo. Para tirar o Karabon do inventário inicial, desative essa opção em Extras.": "Better P.Animal adds P.Animal to your team automatically. Turn it off in Extras to remove P.Animal."
 };
 const parts={
+ "Entrada da arena final":"Final arena entrance",
  "Entrada de Magnet": "Magnet entrance",
  "Empurrar blocos": "Push blocks",
  "Ala de fogo": "Fire wing",
