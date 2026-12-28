@@ -28,6 +28,10 @@ Back up your save and start a new game for each seed. No ROM, save file or emula
 
 **In game** — Press START for inventory, then B to save. Press SELECT on the save screen to open the Fun Tracker. The version appears there and on the title screen.
 
+## Feedback
+
+Open **Feedback** in Studio to report a bug, softlock or translation issue, or suggest a feature. Check [existing issues](https://github.com/guiroshix/bomberman-tournament-redux/issues) first. Including the current setup is optional. Check the preview before opening the GitHub draft. Only publish details you want to share publicly. Never attach a ROM.
+
 ## Português
 
 O **Redux** melhora o modo Aventura de *Bomberman Tournament* para GBA. Você pode correr desde o início, trocar de bomba ou Karabon sem abrir o menu e acompanhar o progresso pelo Fun Tracker. O roteiro em inglês foi revisto com base nos diálogos japoneses.
@@ -55,6 +59,10 @@ Guarde uma cópia do save e comece uma nova partida a cada seed. O projeto não 
 **Para compartilhar uma partida**, gere o código na aba **Randomizer** e use a mesma versão do Studio. O código guarda a seed, as regras, o idioma do jogo e o traje. As fotos personalizadas do Louie ficam no seu dispositivo. A seed sozinha não reproduz as cores personalizadas.
 
 **No jogo**, aperte START para abrir o inventário e B para acessar a tela de salvamento. Nessa tela, aperte SELECT para abrir o Fun Tracker. A versão aparece no tracker e na tela de título.
+
+### Feedback
+
+Use a aba **Feedback** para relatar erros, bloqueios de progresso ou problemas de tradução e sugerir melhorias. Confira os [relatos existentes](https://github.com/guiroshix/bomberman-tournament-redux/issues) antes de abrir um novo. Se incluir a configuração atual, confira a seed e as opções na prévia. O relato fica público quando você o publica no GitHub. Nunca anexe uma ROM.
 
 ## Development
 
