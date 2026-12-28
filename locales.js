@@ -1,4 +1,6 @@
 const en={
+"Projeto feito com IA": "Made with AI",
+"Eu sou o Guiroshix. Todo o código deste projeto foi gerado por IA no modo Work do ChatGPT 6.3 Astra, com esforço de raciocínio médio. Não escrevi nenhuma linha do código. Criei o projeto para fins de ensino, pesquisa em ROM hacking, desenvolvimento e entretenimento. Se o uso de IA te incomoda, fique à vontade para não jogar.": "I’m Guiroshix. AI generated all the code for this project in ChatGPT 6.3 Astra’s Work mode, with reasoning effort set to Medium. I didn’t write a single line of code. I started this project for education, ROM hacking research, development and entertainment. If you’re uncomfortable with AI, feel free to skip it.",
 "Guia": "Guide",
 "Itens extras": "Extra items",
 "Better P.Animal vem ativado por padrão e coloca o P.Animal na sua equipe desde o início. Ele pode guardar um ponto de retorno mesmo sem o Randomizer. Se uma seed mudar a câmera de lugar e você encontrar o Louie primeiro, marque o local e volte quando tiver a câmera.": "Better P.Animal is on by default and adds P.Animal to your starting team. You can mark a return point even without the Randomizer. If a seed moves the camera and you find Louie first, mark the spot and warp back once you have the camera.",
@@ -345,7 +347,7 @@ const en={
  "Roxa": "Purple",
  "Personalizada": "Custom",
  "Bomba original": "Original bomb",
- "O traje aparece em campo, na pausa, no título e no Game Over. Alguns desenhos compartilham tons entre luvas, botas e antena. A opção Bomba altera a cor da carcaça em campo e mantém a função de cada bomba.": "Your outfit appears in the field, on pause, at the title screen and on Game Over. Gloves, boots and the antenna share some shades. Bomb color changes the shell in the field without affecting bomb abilities.",
+ "O traje aparece em campo, na pausa e no Game Over. A tela de título mantém as cores originais. Alguns desenhos compartilham tons entre luvas, botas e antena. A opção Bomba altera a cor da carcaça em campo e mantém a função de cada bomba.": "Your outfit appears in the field, in the pause menu and on the Game Over screen. The title screen keeps its original colors. Gloves, boots and the antenna share some shades. Bomb color changes the shell in the field without affecting bomb abilities.",
  "Gere uma ROM com o Randomizer ligado para consultar sua seed.": "Generate a ROM with the Randomizer enabled to view your seed.",
  "Buscar item, lugar ou Karabon": "Search for an item, location or Karabon",
  "Buscar nos spoilers": "Search spoilers",

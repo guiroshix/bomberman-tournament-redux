@@ -4,6 +4,14 @@
 
 Fan-made browser patcher and randomizer for the GBA adventure. The interface and the game each have their own English / Brazilian Portuguese selector. All ROM processing runs locally. No ROM, save, uploaded photo or emulator is bundled.
 
+## v0.9.13 · AI disclosure / Uso de IA
+
+I’m Guiroshix. AI generated all the code for this project in ChatGPT 6.3 Astra’s Work mode, with reasoning effort set to Medium. I didn’t write a single line of code. I started this project for education, ROM hacking research, development and entertainment. If you’re uncomfortable with AI, feel free to skip it.
+
+Eu sou o Guiroshix. Todo o código deste projeto foi gerado por IA no modo Work do ChatGPT 6.3 Astra, com esforço de raciocínio médio. Não escrevi nenhuma linha do código. Criei o projeto para fins de ensino, pesquisa em ROM hacking, desenvolvimento e entretenimento. Se o uso de IA te incomoda, fique à vontade para não jogar.
+
+The Fun Tracker shows the version. Press SELECT on the in-game save screen.
+
 ## Play
 
 Use a clean 4 MiB copy of Bomberman Tournament (USA/Europe) or Bomber Man Story (Japan). Select your game language, set up Redux and the optional Randomizer, then choose Patch ROM. Keep a backup of your save. Use a new save for a new seed.
