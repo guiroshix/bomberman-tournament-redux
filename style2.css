@@ -123,3 +123,100 @@ main #card{order:2;margin:0}
 .patch .linkrow{gap:5px}
 #random #subtabs button{font-size:13px}
 }
+
+/* Tournament • print colors, cartridge menu and team lineup */
+:root{--base:#162960;--edge:#4966ad;--muted:#d2defe;--gold:#ffda39;--blue:#1858db;--rim:#0b143b}
+body{background:repeating-conic-gradient(#162e73 0 25%,#142968 0 50%) 0 0/48px 48px}
+body:before{opacity:.028}
+main{gap:18px;padding-top:16px;grid-template-columns:180px minmax(0,1fr) 246px}
+.top,main nav,#card,.box,article,#logpanel,#controls{
+ border:3px solid var(--rim);border-radius:7px;box-shadow:0 4px 0 var(--rim),inset 0 0 0 2px #ffffff26}
+.top{isolation:isolate;position:relative;overflow:hidden;height:112px;flex-wrap:nowrap;gap:14px;padding:0 20px;
+ background:radial-gradient(#ffffff20 1.2px,transparent 1.5px) 0 0/6px 6px,linear-gradient(115deg,#136ceb 0 29%,#fff5b6 29% 29.6%,#ffb520 29.6% 31%,#ffdc35 31% 68%,#fff5b6 68% 68.6%,#1574ed 68.6% 70%,#11368b 70%)}
+#logo{width:min(24%,260px);filter:drop-shadow(0 3px #080f45)}
+.lineup{position:absolute;left:49%;bottom:-30px;transform:translateX(-50%);display:flex;align-items:end;justify-content:center;z-index:-1;width:36%}
+.lineup img{width:32%;flex:none;image-rendering:auto;border:0;box-shadow:none;border-radius:0;filter:drop-shadow(2px 2px #122058)}
+.lineup img+img{margin-left:-8%}
+.lineup img:nth-child(2){z-index:2;width:36%}
+.lineup img:nth-child(3){z-index:1}
+.local{margin-left:auto;color:#fff;letter-spacing:0}
+.local:before{box-shadow:none}.ver{color:#fff}
+.top #siteLang{border:2px solid #09153e;background:#102358;color:#fff;border-radius:4px}
+main nav{background:#10245a;padding:6px;gap:2px;top:10px}
+nav button{padding:11px 10px;gap:10px;color:#e6edff;font-size:15px;font-weight:750;border:2px solid transparent;border-radius:4px}
+nav button svg{color:#73d8ff;stroke-width:2.4}
+nav button.active,nav button.active:hover,#subtabs [aria-pressed=true],#kitChoices label:has(:checked){
+ color:#191740;background:#ffdb3c;border-color:#fff0a3;box-shadow:inset 0 -3px #f49a22;filter:none}
+nav button.active svg{color:#22204c}
+nav button.active:after{content:"";margin-left:auto;border:5px solid transparent;border-left:7px solid #20204b}
+nav button:hover{background:#254899}
+button,input,select,textarea,#fields select,#subtabs button,#kitChoices label,details,.guideList,#mods span,#mods span:first-child{border-radius:4px}
+#card{background:#112359}
+.arena{background:radial-gradient(ellipse 65px 10px at 50% 86%,#01195590 60%,transparent 64%),repeating-conic-gradient(#ffffff10 0 25%,transparent 0 50%) 0/32px 32px,linear-gradient(#1661dc,#24b6ff);border-bottom:4px solid #091538}
+.panel{padding:12px 16px}.nick{margin-bottom:6px;color:var(--gold);font-weight:900}
+.stat{padding:5px 0}.stat b{font-family:monospace}
+#mods span:first-child{background:#c32855;color:white}
+#home .intro{margin:0 0 12px;padding:0 4px}
+#home .intro h1{font-size:clamp(22px,2.3vw,30px);font-weight:900;font-style:italic;text-shadow:0 3px #090f32}
+#home .intro p{font-size:14px;color:#f0f6ff;margin:6px 0 2px}
+#home .patch{--ink:#132250;--muted:#394769;--edge:#b8c9e4;background:#f8faff;color:var(--ink);padding:18px 22px;box-shadow:0 4px var(--rim),inset 0 0 0 3px #d1e2ff}
+.patch .step{font-weight:850;letter-spacing:-.5px}
+.patch .step span{background:#175cce;color:#fff;box-shadow:0 2px #0e266a;border-radius:3px;transform:skew(-8deg);line-height:26px;min-width:27px}
+.patch .step:not(:first-child){padding-top:13px;margin:15px 0 10px;border-top:2px dotted #b7c7e0}
+.patch>p{margin:8px 0}
+.patch #drop{background:#e2efff;border:2px dashed #3568cd;border-radius:5px;grid-template-columns:auto minmax(0,1fr);justify-items:start;column-gap:14px;padding:12px 18px;margin:12px 0;text-align:left}
+#drop img{grid-row:1/3;width:42px}
+#drop strong{color:#114496;margin:0}#drop span{color:#304873}
+#drop:hover,#drop:focus-within{background:#fff2b5;border-color:#955114}
+.patch #drop input{width:100%}
+.patch #player,.patch #lang{background:#fff;color:#142456;color-scheme:light;border:2px solid #96add6;border-radius:4px;height:42px}
+.patch #ptStatus{color:#954000}.patch #ptStatus strong{letter-spacing:0}
+#home #quick,#home #quick svg{color:#1549ab}
+#home #quick:hover{background:#dceaff;filter:none}
+#home #mode{color:#142554}
+#home .linkrow{margin-top:10px;padding-top:9px}
+#home .modeHelp{margin-top:4px}
+#apply{border:2px solid #161b44;box-shadow:0 3px #191d43,inset 0 -4px #ef9522;border-radius:5px}
+#apply:disabled{background:#dee5f2;color:#525d79;box-shadow:0 2px #94a4c0;border-color:#94a4c0;opacity:1}
+#home .disclosure{border-top:2px dotted #738bd1}
+#home .patch :focus-visible{outline:3px solid #dc5114;outline-offset:2px}
+@media(max-width:1100px){
+ main{grid-template-columns:160px minmax(0,1fr) 206px;gap:14px}
+ .top{height:94px;padding:0 13px}.local{display:none}.top .ver{margin-left:auto}
+ nav button{padding:10px 6px;gap:7px;font-size:14px}
+ #home .patch{padding:16px}
+}
+@media(max-width:940px){
+ main{grid-template-columns:minmax(0,1fr) 204px}
+ main nav{display:grid;grid-template-columns:repeat(9,minmax(0,1fr))}
+ nav button,nav button:last-child{flex-direction:column;padding:6px 0;gap:3px;font-size:11px}
+ nav button.active:after{display:none}nav button:nth-child(6){margin:0}
+ .lineup{bottom:-18px}.top{height:82px}
+}
+@media(max-width:710px){
+ main{width:95%;gap:13px;padding-top:8px}
+ main nav{grid-template-columns:repeat(3,minmax(0,1fr));padding:4px}
+ main nav button,main nav button:last-child{flex-direction:row;gap:5px;font-size:12px;min-height:36px}
+ nav svg{width:16px;height:16px}
+ .top{height:76px;padding:0 9px;gap:5px;background-color:#106ee0}
+ .top .ver,.lineup img:first-child,.lineup img:last-child{display:none}
+ .lineup{left:54%;bottom:-13px;width:33%}
+ .lineup img:nth-child(2),.lineup img:nth-child(3){width:min(60%,88px)}
+ .lineup img+img{margin-left:-13%}
+ #logo{width:37%;max-width:180px}.top #siteLang{margin-left:auto;width:25%;min-width:78px;max-width:110px;padding:0 3px;font-size:12px}
+ #home .intro h1{font-size:21px}
+ #home .patch{padding:14px}
+ .patch #drop{padding:10px;gap:0 9px}
+ .patch #drop img{width:32px}
+ .panel{padding:8px 10px}
+}
+@media(max-width:450px){.top{height:64px}.lineup{bottom:-6px}main nav button,main nav button:last-child{font-size:11px;gap:3px}}
+@media(max-width:350px){nav svg{display:none}.lineup{left:52%}.top{height:57px}}
+.lineup{max-width:362px;bottom:-23px}
+nav button:not(.active):nth-child(2n) svg{color:#ffb8cb}
+nav button:not(.active):nth-child(3n) svg{color:#7ff0cf}
+nav button:not(.active):nth-child(4n) svg{color:#ffdf79}
+@media(min-width:711px) and (max-width:1100px){.lineup{max-width:295px;bottom:-17px}}
+@media(min-width:711px) and (max-width:940px){.lineup{max-width:254px;bottom:-16px}}
+@media(max-width:710px){.lineup{bottom:-15px}.lineup img:nth-child(2),.lineup img:nth-child(3){width:min(54%,80px)}}
+@media(max-width:450px){.lineup{bottom:-9px}.lineup img:nth-child(2),.lineup img:nth-child(3){width:min(54%,62px)}}
