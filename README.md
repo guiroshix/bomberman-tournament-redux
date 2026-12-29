@@ -80,13 +80,33 @@ Guarde uma cópia do save e comece uma nova partida a cada seed. O projeto não 
 
 Use a aba **Feedback** para relatar erros, bloqueios de progresso ou problemas de tradução e sugerir melhorias. Confira os [relatos existentes](https://github.com/guiroshix/bomberman-tournament-redux/issues) antes de abrir um novo. Se incluir a configuração atual, confira a seed e as opções na prévia. O relato fica público quando você o publica no GitHub. Nunca anexe uma ROM.
 
+## Por onde começar no código
+
+Para ver exemplos no jogo, abra **Partida → Ver capturas**. No computador, use as setas para navegar e Esc para fechar. As imagens mostram diferentes partidas de teste. Algumas funções dependem do perfil escolhido.
+
+Se quiser contribuir, escolha uma mudança pequena e siga o caminho dela pelo código.
+
+* **Mudar um texto do site** — procure a frase em `index.html` ou `settings.js` e atualize a chave correspondente em `locales.js`. Em **Ver capturas**, os dois idiomas ficam juntos no HTML, em elementos com o atributo `lang`.
+* **Adicionar uma opção** — comece em `settings.js`. Veja como `options()` coleta os valores e como `cfg()` e `loadCfg()` gravam e leem o código de configuração. A posição de cada campo importa para quem já compartilhou uma seed.
+* **Entender uma partida** — siga o botão de aplicar em `patcher.js`. A função `patch()` em `bps.js` cria a base de 8 MiB. Em `randomizer.js`, `generate()` altera essa cópia e retorna o registro da partida. A função `decorate()` em `photos.js` aplica os gráficos antes da verificação final.
+* **Investigar um bloqueio** — em `solver.js`, `explore()` encontra as salas, `solveRun()` simula a obtenção das recompensas e `verifyRun()` compara dados do registro com os bytes da ROM. Para testar uma hipótese, veja como `test-progression.cjs` remove uma ação de cada vez. Bloquear a entrada de uma arena obrigatória precisa impedir o final previsto.
+* **Ler endereços** — em `generate()`, `b` representa os bytes da ROM e `o` contém as opções. Os endereços do arquivo começam em zero. Um ponteiro de ROM do GBA como `0x08486000` aponta para o deslocamento `0x486000` no arquivo. Use `ptr()` e `link()` para ler e gravar esses ponteiros.
+
+Para servir o site localmente, rode `python3 -m http.server 8080` na raiz. Para testar, rode `node test-progression.cjs /caminho/jogo.gba 12` com uma ROM original fora do repositório. Antes de alterar a lógica de sorteio, guarde as opções e a seed de um caso conhecido para comparar o resultado.
+
+Os blocos longos de dados incluem imagens, patches BPS e rotinas já compiladas para o GBA. O repositório público permite modificar o site e o gerador. Ele ainda não contém a cadeia de ferramentas e os fontes necessários para recompilar todas as rotinas do jogo.
+
 ## Development
+
+For a small first change, trace **Play → View screenshots** from `index.html` to `initGallery()` in `patcher.js`. For gameplay changes, follow `options()` → `generate()` → `solveRun()` → `verifyRun()`. The first two operate on the chosen settings and the expanded ROM. The last two model progression and verify the output. Use the same seed and options when comparing results.
 
 Run `python3 -m http.server 8080` from the repository root and open [localhost:8080](http://localhost:8080/). The website needs no build step. Run `python3 offline.py` to generate a standalone HTML file.
 
 | Files | Role |
 | --- | --- |
-| `patcher.js`, `patch-data.js`, `assets.js` | ROM validation, base patches and compiled hooks |
+| `patcher.js` | File selection, validation, screenshots and download |
+| `bps.js` | Standalone BPS decoder and CRC checks used by the site and tests |
+| `patch-data.js`, `assets.js` | Base patches and compiled hooks |
 | `randomizer.js`, `market.js` | Seed generation, game patches, shop icons and prices |
 | `solver.js` | Progression model and checks on generated data |
 | `settings.js`, `outfit.js`, `photos.js`, `studio.js` | Settings, sharing, colors and image conversion |
