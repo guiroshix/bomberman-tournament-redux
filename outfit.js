@@ -20,8 +20,6 @@ function editor(){
    c.fillRect(x,y+1,1,1)
   }))
   $('lookName').textContent=name
-  const mascot=$('mascot').getContext('2d')
-  mascot.clearRect(0,0,24,26);mascot.drawImage($('avatar'),0,0)
  }
  let custom=bombers[0].colors.slice(),nonce=0
  const mode=$('suitMode'),bomb=$('bombDye')
@@ -42,6 +40,7 @@ function editor(){
   $('swatches').hidden=m!=='custom'
   $('bombPicker').hidden=bomb.value!=='custom'
   const tone=bombTone(bomb.value,$('bombHex').value,seed,nonce)
+  paintSavePlayer(m==='custom'||idx!==0 ? values : null, tone)
   const orb=$('orb'),ctx=orb.getContext('2d')
   orb.dataset.tone=tone||'original'
   const paint=[0,0,0x2108,0x39ce,0x5294,0x6b5a,0x1ca2,0x2904,0x3967,0x522d,0,0,0x085f,0,0,0x7fff]
