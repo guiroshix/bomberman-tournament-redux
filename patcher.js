@@ -9,7 +9,8 @@ const pages = [
   'controls',
   'guidePanel',
 ]
-const tabs = [...document.querySelectorAll('nav button')]
+// IDs used by navigate() are stable even though reference links live in the masthead.
+const tabs = [...document.querySelectorAll('nav button'), ...document.querySelectorAll('#reference button')]
 function navigate(i) {
   pages.forEach((id, j) => {
     $(id).hidden = i !== j

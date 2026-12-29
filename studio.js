@@ -14,6 +14,7 @@ function syncBomb(enabled) {
 
 function studioSync(){
  syncBomb($('on').checked)
+ document.querySelector('.runSeed').hidden = !$('on').checked
  $('nick').textContent=$('player').value.trim()||'Shirobon'
  $('snum').textContent=$('on').checked?$('seed').value||'Shirobon':'—'
  $('language').textContent=$('lang').value==='PT'?'PT-BR':'English'
