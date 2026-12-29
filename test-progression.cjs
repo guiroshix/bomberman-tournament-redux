@@ -38,16 +38,28 @@ for(let lang of ['EN','PT']){
     const audit=analyze(log)
     assert.equal(audit.critical.length+audit.other.length,audit.pending.length)
     for(const edge of audit.critical)assert(edge.targets.length)
-    assert.equal(audit.pending.length+audit.tested.length+audit.backtracks.length,22)
+    assert.equal(audit.pending.length+audit.tested.length+audit.backtracks.length+audit.eventReturns.length,22)
     assert(!audit.tested.some(e=>audit.pending.includes(e)))
-    assert.equal(new Set([...audit.pending,...audit.tested,...audit.backtracks]).size,22)
+    assert.equal(new Set([...audit.pending,...audit.tested,...audit.backtracks,...audit.eventReturns]).size,22)
     assert.equal(audit.backtracks.length,9)
-    const conservative=explore(new Set([...audit.pending,...audit.backtracks]))
+    assert.equal(audit.eventReturns.length,8)
+    assert.equal(audit.pending.length,o.doors===2?0:1)
+    const excluded=new Set([...audit.pending,...audit.eventReturns,...audit.backtracks,'9:92 → 9:91'])
+    const conservative=explore(excluded)
+    assert.deepEqual(conservative,explore(new Set()))
+    assert(solveRun(log,excluded).ok)
+    for(const door of audit.doors.slice(0,4)){
+     const [entry,arena,award]=door.route.slice(-3)
+     for(const [a,b] of [[entry,arena],[arena,award]]){
+      assert(audit.eventReturns.includes(b+' → '+a))
+      assert(solveRun(log,new Set([a+' → '+b])).missing.includes('final previsto'))
+     }
+    }
     for(const c of [...audit.checks,...audit.doors]){
      assert(conservative[c.route.at(-1)]||c.route.at(-1)==='19:0')
-     for(let j=1;j<c.route.length;j++)assert(!audit.backtracks.includes(c.route[j-1]+' → '+c.route[j]))
+     for(let j=1;j<c.route.length;j++)assert(!excluded.has(c.route[j-1]+' → '+c.route[j]))
     }
-    const damage=[0x4a0000+trackerVersionOffset,0x2fd150,0x2fd158,0x486004,0x486000,0x486001,0x3fe804,0x3fe831,0x3fe82a,0x3fe82b,0x3fea80,log.chests[0].a,0x483302,
+    const damage=[0x4a0000+trackerVersionOffset,0x4a0006+trackerVersionOffset,0x2fd150,0x2fd158,0x486004,0x486000,0x486001,0x3fe804,0x3fe831,0x3fe82a,0x3fe82b,0x3fea80,log.chests[0].a,0x483302,
      ...(o.shop?[0x3fee08,0x3fe980,0x7ff220]:[]),...(o.prices?[0x485fe,0x48604,0x48798,0x488c4]:[]),
      ...(log.progression.warp?[0x3fe900,0x3fe918]:[])]
     for(const offset of damage){

@@ -1,5 +1,6 @@
 const en={
  "Passagens verificadas no mGBA":"Crossings tested in mGBA",
+ "Arenas e medalhas • voltas excluídas do cálculo":"Bosses and medals • return paths excluded from routing",
  "Retornos testados após abrir a passagem pelo outro lado":"Return routes tested after opening the passage from the opposite side",
  "Passagens verificadas nesta revisão no mGBA":"Crossings tested in mGBA for this release",
  "Dica para a sala de gelo de Plasma":"Plasma ice room hint",

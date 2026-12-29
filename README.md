@@ -1,6 +1,6 @@
 # Bomberman Tournament Redux Studio
 
-[Open Redux Studio](https://guiroshix.github.io/bomberman-tournament-redux/) · [Português](#português) · [Development](#development) · v0.9.17
+[Open Redux Studio](https://guiroshix.github.io/bomberman-tournament-redux/) · [Português](#português) · [Development](#development) · v1.0.0
 
 **Redux** updates the Adventure mode of *Bomberman Tournament* for GBA. Run from the start, switch bombs and Karabons in the field, and track progress in the Fun Tracker. The English script was revised using the Japanese dialogue.
 
@@ -93,6 +93,16 @@ Run `python3 -m http.server 8080` from the repository root and open [localhost:8
 | `locales.js`, `language.js` | Website translations |
 
 The solver infers some room connections and does not simulate every puzzle, collision or fight. A modeled route still needs playtesting. The repository contains the web patcher and randomizer. The separate GBA toolchain used to compile the binary patches is outside its scope.
+
+### 1.0.0 • Redux Studio
+
+The solver now treats the four boss fights and medal awards as one-way events. After the award the game sends you outside. The spoiler log separates eight reverse directions from nine paths that were opened from the far side. The route planner also avoids the westbound ice crossing in Plasma (`9:92 → 9:91`), which was confirmed only with internal doors unlocked. The standard goal requires all four medals even when Pommy can reach Fantasy early.
+
+**Verification** · On the USA/Europe base ROM, 5,000 seeds per language passed the progression model. The regression suite also cuts each boss entrance and each medal path individually, checks that the goal becomes unreachable and tests the tracker version field for corruption. The title and tracker show v1.0.0 on mGBA, gpSP, VBA-M and VBA Next. These are separate checks. A complete unassisted run from a new save remains unverified, as does this test matrix on the Japanese base ROM.
+
+**Em português** · Depois de receber cada medalha, você volta para fora da base. Por isso, o solver deixou de contar com oito caminhos de volta pelas arenas e salas de medalha. O spoiler log mostra esses caminhos separadamente. Em Plasma, só confirmei a volta pelo gelo (`9:92 → 9:91`) com as portas internas liberadas. A rota sugerida dispensa essa passagem em todos os modos. Mesmo com o teleporte antecipado para Fantasy, o objetivo padrão continua sendo reunir as quatro medalhas.
+
+**Testes** · Na ROM americana/europeia, 5 mil seeds por idioma passaram pelo modelo de progressão. A suíte também bloqueia cada entrada de chefe e cada acesso à medalha, um de cada vez, para conferir se o solver detecta o bloqueio. O título e o tracker mostram a versão correta nos quatro núcleos listados abaixo. Ainda falta validar uma campanha completa desde um save novo sem assistência e repetir essa bateria na ROM japonesa.
 
 ### 0.9.17 • Return paths and GBA colors
 

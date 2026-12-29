@@ -186,6 +186,7 @@ function showLog(){
  group('Salas até cada baú • mapa:sala',a.checks.map(c=>c.base+' #'+c.id+(c.required?' • necessário':'')+' · '+c.route.join(' → ')))
  group('Salas até as medalhas e Max',a.doors.map(c=>c.base+' · '+c.route.join(' → ')))
  group('Passagens verificadas no mGBA',a.tested)
+ group('Arenas e medalhas • voltas excluídas do cálculo',a.eventReturns)
  group('Retornos testados após abrir a passagem pelo outro lado',a.backtracks)
  if(l.options.doors===2)group('Dica para a sala de gelo de Plasma',['Com as portas internas liberadas, entre na sala escura e volte pela mesma abertura para sair do outro lado.'])
  const riskRow=c=>c.edge+' · '+c.targets.join(', ')

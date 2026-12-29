@@ -20,29 +20,31 @@ function room(c){
 const testedDirections=["18:64 → 18:74", "5:44 → 5:34", "5:52 → 5:53", "9:92 → 9:93"]
 // Tested by opening the opposite wall first. Never use these to discover a new room.
 const returnOnly=new Set(["17:10 → 17:11", "15:81 → 15:80", "18:30 → 18:31", "5:35 → 5:34", "5:51 → 5:50", "17:34 → 17:33", "1:20 → 1:21", "18:47 → 18:46", "1:72 → 1:71"])
-const pendingDirections=new Set(["15:62 → 15:72", "15:72 → 15:82", "1:0 → 1:1", "1:1 → 1:11", "5:26 → 5:36", "5:36 → 5:46", "9:85 → 9:95", "9:92 → 9:91", "9:95 → 9:105"])
 const direction=(x,y)=>x+' → '+y
-const uncertain=path=>path.slice(1).map((y,i)=>direction(path[i],y)).filter(e=>pendingDirections.has(e))
+// Depois do combate, o evento da medalha devolve o jogador ao exterior.
+// Não presumir que a entrada da arena possa servir de saída.
+const eventReturns=new Set(arenas.flatMap((a,i)=>[direction(awards[i],a),direction(a,ends[i])]))
+const iceReturn='9:92 → 9:91'
 function explore(disabled){
  const adj=new Map(),paths={}
  for(const [a,b,warp] of routes){
   if(disabled.has(passage(a,b)))continue
   for(const [x,y] of (warp===351?[[a,b]]:[[a,b],[b,a]])){
-   if(returnOnly.has(direction(x,y))||disabled.has(direction(x,y)))continue
+   const edge=direction(x,y)
+   if(eventReturns.has(edge)||edge===iceReturn||returnOnly.has(edge)||disabled.has(edge))continue
    if(!adj.has(x))adj.set(x,[])
    adj.get(x).push(y)
   }
  }
- // Minimize unverified crossings first and walking distance second.
- const risk={},q=[]
+ // Only confirmed directions from the disputed set may discover rooms.
+ const q=[]
  for(const start of starts)if(!disabled.has('Sala '+start)){
-  q.push(start);paths[start]=[start];risk[start]=0
+  q.push(start);paths[start]=[start]
  }
  for(const n of q)for(const m of adj.get(n)||[]){
   if(disabled.has('Sala '+m))continue
-  const cost=risk[n]+Number(pendingDirections.has(direction(n,m)))
-  if(paths[m]&&(risk[m]<cost||risk[m]===cost&&paths[m].length<=paths[n].length+1))continue
-  risk[m]=cost;paths[m]=paths[n].concat(m);q.push(m)
+  if(paths[m])continue
+  paths[m]=paths[n].concat(m);q.push(m)
  }
  return paths
 }
@@ -74,19 +76,9 @@ function analyze(l){
  }
  const checks=l.chests.map(c=>({id:c.id,base:c.base,room:room(c),route:paths0[room(c)],required:essential.includes(c.base+' #'+c.id)}))
  const doors=ends.map((id,d)=>({base:bases[d],route:d<4?paths0[id].concat(arenas[d],awards[d]):paths0[id].concat('19:0')}))
- const used=new Map()
- for(const c of [...checks,...doors])for(const edge of uncertain(c.route)){
-  if(!used.has(edge))used.set(edge,[])
-  used.get(edge).push(c.id?c.base+' #'+c.id:c.base)
- }
- const tested=[...testedDirections],pending=[...pendingDirections],critical=[],other=[]
- if(l.options.doors===2)tested.push(...pending.splice(pending.indexOf('9:92 → 9:91'),1))
- for(const edge of pending){
-  if(!used.has(edge)){other.push(edge);continue}
-  const cut=solveRun(l,new Set([edge]))
-  critical.push({edge,targets:used.get(edge),blocksFinish:cut.missing.includes('final previsto')})
- }
- return {tested,backtracks:[...returnOnly],pending,critical,other,essential,optional,checks,doors,
+ const tested=[...testedDirections],pending=[]
+ ;(l.options.doors===2?tested:pending).push(iceReturn)
+ return {tested,backtracks:[...returnOnly],eventReturns:[...eventReturns],pending,critical:[],other:[...pending],essential,optional,checks,doors,
   withoutRequiredChests:bases.filter(base=>!checks.some(c=>c.base===base&&c.required))}
 }
 
@@ -199,7 +191,7 @@ function solveRun(l,disabled=new Set()){
  for(const a of actions)if(!seen.has(a.id))blocked.push({at:a.id,needs:a.need.filter(f=>!inventory.has(f)),missingGold:Math.max(0,a.cost-gold)})
  const required=['final previsto','anel entregue','cópia',k('Ceedrun'),'Aqua','Power',...l.chests.map(c=>'baú/'+c.id)]
  const missing=required.filter(x=>!inventory.has(x))
- return {model:'0.9.17',ok:!missing.length&&!blocked.length,missing,blocked,layers,farm,warp,
+ return {model:reduxVersion,ok:!missing.length&&!blocked.length,missing,blocked,layers,farm,warp,
   goal:'Rota das quatro medalhas até Max e BrainBomber',
   assumptions:['Vitórias em lutas e minijogos','Arena repetível para obter ouro','Passagens inferidas do mapa e puzzles solucionáveis nas salas','O fogo do baú 5 não conta para o mínimo de Pretty','Sem simulação integral de colisões ou combate']}
 }
@@ -210,7 +202,7 @@ function verifyRun(b,l,hooks){
  function require(ok,label){if(!ok)throw new Error('Geração interrompida • '+label)}
  require(l.cityAccess.zeta===clearZeta(o)&&!!(b[0x3fe831]&128)===clearZeta(o),'tempestade em Zeta')
  require(l.progression.ok,'rota incompleta')
- require(l.version===reduxVersion&&String.fromCharCode(...b.subarray(0x4a0000+trackerVersionOffset,0x4a0007+trackerVersionOffset))==='v'+reduxVersion,'versão do tracker')
+ require(l.version===reduxVersion&&String.fromCharCode(...b.subarray(0x4a0000+trackerVersionOffset,0x4a0007+trackerVersionOffset))===('v'+reduxVersion).padEnd(7,'\0'),'versão do tracker')
  require(b[0x486004]===Number(!!(o.shop&&o.traps)),'Unpleasant Surprises')
  require(b[0x486000]===Number(o.animal!==false)&&b[0x486001]===Number(!!o.globalShop),'P.Animal / oficina')
  for(const [f,enabled] of [[0x11c,l.cityAccess.skipRadar],[0x11e,l.cityAccess.skipRadar],[0x123,l.cityAccess.skipDuel]])
