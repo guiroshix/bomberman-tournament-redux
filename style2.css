@@ -225,3 +225,97 @@ main nav .mystery,#quick .mystery{display:block;width:26px;height:26px;margin:-3
  main nav .mystery{width:20px;height:20px;margin:-2px}
 }
 @media(max-width:350px){main nav .mystery{width:17px;height:17px;margin:-2px}}
+
+/* Cartridge menu. Keep the bomb animation's pseudo-elements free. */
+:root{
+ --button-gloss:linear-gradient(#ffffff19 0 47%,#ffffff03 48%);
+ --button-checks:repeating-conic-gradient(#ffffff25 0 25%,transparent 0 50%) right center/12px 12px;
+ --keycap:inset 0 2px #ffffff42,inset 0 -3px #080e374f,0 2px #080f36;
+}
+main nav{gap:5px;padding:8px}
+main nav button{
+ position:relative;
+ border:1px solid #506ec0;
+ background:var(--button-gloss),#224188;
+ box-shadow:var(--keycap);
+ text-shadow:1px 1px #080e38;
+ color:#fff;
+ border-radius:6px;
+}
+main nav .pixel,#dice .pixel{
+ width:24px;height:24px;display:block;flex:none;
+ filter:drop-shadow(0 1px #10153f);
+}
+main nav button:is(.active,.active:hover),#random #subtabs button[aria-pressed=true]{
+ color:#291b35;text-shadow:0 1px #fff7bb;
+ background:linear-gradient(#ffed80 0%,#ffdf41 49%,#ffcd23 50%,#ffc522 100%);
+ border-color:#fff6a5;
+ box-shadow:inset 0 2px #fffac1,inset 0 -3px #ef8422,0 2px #080f36;
+}
+main nav button.active:after{
+ border:0;background:#312052;width:8px;height:12px;
+ clip-path:polygon(0 0,25% 0,25% 15%,50% 15%,50% 30%,75% 30%,75% 43%,100% 43%,100% 57%,75% 57%,75% 70%,50% 70%,50% 85%,25% 85%,25% 100%,0 100%)
+}
+main nav button:before{
+ content:"";position:absolute;right:0;bottom:0;top:0;width:32px;
+ background:var(--button-checks);mask-image:linear-gradient(90deg,transparent,#000);
+ pointer-events:none;border-radius:0 6px 6px 0
+}
+main nav button.active:before{background:repeating-conic-gradient(#e6721940 0 25%,transparent 0 50%) right center/12px 12px}
+main nav button:not(.active):hover{background-color:#305cc1;border-color:#82dcff}
+main section button:not(.learn,#quick,.shotGrid button,#apply),#random #subtabs button:not([aria-pressed=true]),.nick button{
+ background-image:var(--button-gloss);box-shadow:var(--keycap);
+ border-radius:6px;border-color:#587ac3
+}
+main section :is(#doneExtras,#back,#finish,#kitDone,#shuffleLooks,#fbOpen,#dice){
+ background-color:#185ac8;color:white;text-shadow:1px 1px #09193b;font-weight:750
+}
+#dice{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#dice .pixel{width:22px;height:22px}
+#home #apply{
+ background-image:linear-gradient(105deg,transparent 0 78%,#ffffff47 78% 81%,transparent 81% 84%,#ffffff47 84% 87%,transparent 87%),var(--button-gloss);
+ border-radius:8px;font-style:italic;
+}
+#home #apply:enabled{
+ background-color:#ffcf28;
+ box-shadow:0 3px #131834,inset 0 -5px #ec831b,inset 0 3px #fff3a5;
+ text-shadow:0 1px #fff4ad
+}
+main :is(nav button,section button,.nick button):focus-visible{outline:3px solid #76ffff;outline-offset:2px}
+main :is(nav button,section button,.nick button):enabled:active:not(.learn,#quick,.busy,.pop){
+ transform:translateY(2px);box-shadow:inset 0 3px #07093245;filter:brightness(.98)
+}
+@media(min-width:941px) and (max-width:1100px){
+ main nav{padding:6px}
+ main nav button{gap:6px;padding:10px 5px}
+}
+@media(max-width:940px){
+ main nav{padding:6px;gap:4px}
+ main nav button:before{width:17px}
+ main nav .mystery{width:24px;height:24px;margin:0}
+}
+@media(max-width:710px){
+ main nav .pixel,main nav .mystery{width:18px;height:18px;margin:0}
+ main nav button{min-height:38px}
+}
+@media(max-width:360px){
+ main nav{padding:4px;gap:4px}
+ main nav .pixel,main nav .mystery{width:15px;height:15px}
+ main nav button,main nav button:last-child{gap:2px;font-size:10.5px}
+}
+#random #profiles{margin:0 0 16px;gap:8px}
+#profiles button{
+ display:flex;align-items:center;justify-content:center;gap:6px;flex:1 0 auto;
+ padding:10px 9px;font-size:14px;background-color:#235092;color:white
+}
+#profiles .pixel{display:block;width:24px;height:24px}
+#profiles button:nth-child(2){background-color:#673f9a}
+#profiles button:nth-child(3){background-color:#136261}
+#profiles button:nth-child(4){background-color:#993245}
+#profiles button:hover{border-color:#ffda39}
+@media(max-width:580px){
+ #random #profiles{display:grid;grid-template-columns:1fr 1fr}
+ #profiles button{padding:9px 2px;gap:4px;font-size:13px}
+ #profiles .pixel{width:18px;height:18px}
+}
+@media(max-width:355px){#profiles button{font-size:12px}}
