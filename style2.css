@@ -18,16 +18,11 @@ small{line-height:1.45;font-size:14px}
 .guideList{margin:24px 0;border-bottom:1px solid var(--edge)}
 summary,a,#feedback a{color:var(--blue);cursor:pointer}
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:8px 5px;border-bottom:1px solid var(--edge)}
-#mascot{display:none}
-main:has(#tailor:not([hidden])) #mascot{display:block;width:80px;transform:none;filter:none;margin:0 auto 14px}
 .nick{margin-bottom:16px}
 #nick{font-size:24px;letter-spacing:-.04em;font-weight:600}
 .nick button{display:grid;padding:6px}
-.saveStats{display:flex;gap:8px;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--edge);margin-bottom:16px}
-.saveStats div{color:var(--muted);font-size:13px}.saveStats strong{display:block;color:var(--ink);font-size:19px}
 .stat{margin:8px 0;font-size:14px;color:var(--muted)}
 .stat[hidden]{display:none}.stat b{color:var(--ink);overflow-wrap:anywhere;text-align:right}
-#bag{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 #mods{padding-top:16px;margin:16px 0 0;border-top:1px solid var(--edge);font:14px var(--font);gap:6px;display:flex;flex-wrap:wrap}
 #mods span,#mods span:first-child{font-size:12px;border-radius:4px;background:#e9e4fa;color:#493393;padding:4px 6px}
 .tear{padding-top:18px;margin-top:18px;border-top:1px solid var(--edge)}
@@ -181,3 +176,43 @@ strong{letter-spacing:normal}
  #home .modeHelp{padding:0 10px 12px}
  .dock button,.dock button.active,#more{font-size:9.8px}
 }
+
+/* Game graphics inside the Material player summary. */
+#playerPreview{margin:0 0 18px}
+#playerPreview .nick{margin-bottom:12px}
+#playerPreview .nick button{width:40px;height:40px;place-items:center;background:#e0dbff;border-radius:50%}
+#nick{font-size:21px}
+.saveFace{display:flex;align-items:center;justify-content:space-evenly;gap:14px;padding:14px 16px;border-radius:20px;background:#dcd7ff;color:#29254a}
+#mascot{width:80px;height:128px;flex:none;transform:none;filter:none}
+.saveFace canvas,#bag canvas,#kitChoices canvas{image-rendering:pixelated}
+.saveStats{flex:1;max-width:165px;display:grid;gap:6px}
+.saveStats div{display:flex;align-items:center;gap:8px;font:500 13px var(--font)}
+.saveStats canvas{width:16px;height:16px;flex:none}
+.saveStats strong{margin-left:auto;font:600 16px var(--font);font-variant-numeric:tabular-nums}
+#bag{display:flex;flex-wrap:wrap;gap:5px}
+#bag canvas,#kitChoices canvas{width:32px;height:32px;flex:none}
+#kitChoices article>div{grid-template-columns:repeat(auto-fit,minmax(min(166px,100%),1fr))}
+#kitChoices label{padding:9px;gap:7px;min-width:0;border-radius:14px}
+#kitChoices label span{min-width:0}
+@media(max-width:1120px){
+ .saveFace{padding:12px;gap:10px}
+ .saveStats div{gap:5px}
+}
+@media(max-width:760px){
+ #playerPreview{background:#e8e5ff;border-radius:22px;padding:10px 16px 14px}
+ #playerPreview .nick{margin:0 0 6px}
+ #playerPreview .nick button{background:#fff9}
+ .saveFace{padding:0;background:none;justify-content:space-around}
+ .saveStats{gap:6px;max-width:175px}
+ .saveStats div{gap:10px}
+ #kitChoices article>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #kitChoices label{font-size:13px;padding:8px 6px;gap:5px}
+ #kitChoices input{width:16px;height:16px}
+}
+@media(max-width:370px){
+ #kitChoices article>div{grid-template-columns:1fr}
+ .saveStats div{gap:5px}
+}
+#playerPreview #loadout:has(#bag:empty){display:none}
+#playerPreview #loadout{border-top:1px solid #cec7f5;margin-top:12px}
+#playerPreview #bag{gap:6px}

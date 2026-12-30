@@ -26,6 +26,7 @@ $('enable').onchange=()=>{$('on').checked=$('enable').checked;refresh()}
 new MutationObserver(studioSync).observe($('mods'),{childList:true})
 $('file').addEventListener('change',()=>{$('filename').textContent=$('file').files[0]?.name||'Escolher ROM'})
 $('lang').addEventListener('change',studioSync)
+initSavePanel()
 studioSync()
 initLanguage()
 
@@ -55,3 +56,26 @@ const tabWatcher = new MutationObserver(updateDock)
 tabs.forEach(tab => tabWatcher.observe(tab, {attributes:true, attributeFilter:['class']}))
 updateDock()
 $('file').addEventListener('change', () => document.body.classList.add('romSelected'))
+
+// Keep a single live portrait. On narrow screens, show it near the ROM
+// picker or the colour controls instead of below the entire form.
+const portrait = $('playerPreview')
+const loadout = $('loadout')
+function positionPortrait() {
+  if (compact.matches && (!$('home').hidden || !$('tailor').hidden)) {
+    portrait.append(loadout)
+  } else {
+    $('mods').before(loadout)
+  }
+  if (compact.matches && !$('home').hidden) {
+    document.querySelector('#home .baseHelp').after(portrait)
+  } else if (compact.matches && !$('tailor').hidden) {
+    document.querySelector('#tailor .fitting').after(portrait)
+  } else {
+    document.querySelector('#card .panel').prepend(portrait)
+  }
+}
+const pageObserver = new MutationObserver(positionPortrait)
+for (const id of ['home','tailor']) pageObserver.observe($(id), {attributeFilter:['hidden']})
+compact.addEventListener('change', positionPortrait)
+positionPortrait()
