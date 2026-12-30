@@ -30,3 +30,28 @@ studioSync()
 initLanguage()
 
 $('siteLang').addEventListener('change', () => updateSavePanel(options()))
+
+// Secondary destinations open in an Android-style bottom sheet on compact screens.
+const sheet = $('sheet')
+$('more').onclick = () => sheet.showModal()
+sheet.addEventListener('click', event => {
+  const item = event.target.closest('button[data-page]')
+  if (item) {
+    sheet.close()
+    tabs[Number(item.dataset.page)].click()
+  } else if (event.target === sheet && event.clientY < sheet.getBoundingClientRect().top) {
+    sheet.close()
+  }
+})
+const compact = matchMedia('(max-width: 760px)')
+compact.addEventListener('change', () => { if (!compact.matches) sheet.close() })
+function updateDock() {
+  $('more').classList.toggle('active', tabs.slice(4).some(tab => tab.classList.contains('active')))
+  for (const button of sheet.querySelectorAll('[data-page]')) {
+    button.classList.toggle('active', tabs[button.dataset.page].classList.contains('active'))
+  }
+}
+const tabWatcher = new MutationObserver(updateDock)
+tabs.forEach(tab => tabWatcher.observe(tab, {attributes:true, attributeFilter:['class']}))
+updateDock()
+$('file').addEventListener('change', () => document.body.classList.add('romSelected'))
