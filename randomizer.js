@@ -81,6 +81,52 @@ function tintScenes(w, b, p) {
   })
 }
 // Thumb entry table: P.Animal, workshop, tracker, pause portrait.
+// BG3 uses screen blocks 25–26 (0x0600c800–0x0600d7ff) in the field.
+// Give P.Animal its own copy of the shared shop renderer. Block 24 holds
+// the frame and glyphs, block 27 the dialog map. Never write through BG3.
+function installAnimalDialog(ui) {
+  const view = new DataView(ui.buffer, ui.byteOffset, ui.length)
+  const shift = 0xc00
+  const put = (at, word) => view.setUint16(at, word, true)
+  function call(at, dest) {
+    const delta = dest - at - 4
+    put(at, 0xf000 | ((delta >> 12) & 2047))
+    put(at + 2, 0xf800 | ((delta >> 1) & 2047))
+  }
+  check(ui.length === 0x2840 && view.getUint32(0x1834,true) === 0x0600c800)
+  ui.copyWithin(0x1470 + shift, 0x1470, 0x1a2c)
+  call(0x884, 0x1470 + shift)
+  call(0x88a, 0x1590 + shift)
+
+  // Start at tile 0 instead of 64. Keep the cursor, frame, blank cell
+  // and first free glyph in sync. Tile 63 ends exactly before BG3.
+  for (const at of [0x14f4,0x14fa,0x17ce,0x17fa,0x1804,0x18d2]) {
+    check(ui[shift + at] >= 64 && ui[shift + at] <= 70)
+    ui[shift + at] -= 64
+  }
+  ui[shift + 0x18da] = 63
+  ui[shift + 0x19ea] = 0x3b // WINOUT: hide BG2 outside the dialog.
+  for (const at of [0x15ec,0x1834]) view.setUint32(shift + at,0x0600c000,true)
+
+  // Save and restore exactly two 2 KiB blocks in the existing scratch
+  // buffer. The first loop advances both pointers by 0x800. Skip 0x1000
+  // more on the VRAM side only. Arguments: r0 source, r1 destination.
+  function transfer(at, vramRegister) {
+    const copy = [
+      0x2202, 0x0212, // r2 = 512 words
+      0xc808, 0xc108, // ldmia r0!, {r3} / stmia r1!, {r3}
+      0x3a01, 0xd1fb, // subs r2, 1 / bne copy
+    ]
+    const skip = vramRegister === 0 ? 0x1880 : 0x1889
+    const code = [...copy, 0x2201, 0x0312, skip, ...copy, 0x4770]
+    code.forEach((word,i) => put(at + i*2,word))
+  }
+  transfer(0x2800,0)
+  transfer(0x2820,1)
+  call(shift + 0x1616,0x2800)
+  call(shift + 0x15b0,0x2820)
+}
+
 function installUI(b, w, ptr, hooks) {
   const ui = Uint8Array.from(
     atob(
@@ -96,8 +142,11 @@ function installUI(b, w, ptr, hooks) {
         'v#.#.##',
   )
   ui.set(new TextEncoder().encode(version.padEnd(7, '\0')), trackerVersionOffset)
-  check(ui.length <= 0x3000 && b.subarray(base, base + ui.length).every((x) => x === 255))
-  b.set(ui, base)
+  check(ui.length <= 0x2070 && b.subarray(base, base + 0x2840).every((x) => x === 255))
+  const graphics = new Uint8Array(0x2840)
+  graphics.set(ui)
+  installAnimalDialog(graphics)
+  b.set(graphics, base)
   // Four cyan corners in the HUD palette, transparent over the player.
   for (let y = 0; y < 16; y++)
     for (let x = 0; x < 16; x++) {
