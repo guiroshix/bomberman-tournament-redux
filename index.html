@@ -44,21 +44,21 @@ html:lang(pt) #screens [lang=en],html:lang(en) #screens [lang=pt-BR]{display:non
 <div class="box patch">
 
 <label id=drop><input type=file id=file accept=".gba" aria-label="ROM original"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9H3zM3 10h18"/></svg><strong id=filename>Escolher ROM</strong><span><span lang="pt-BR">Selecionar arquivo .gba</span><span lang="en">Select a .gba file</span></span><i>4 MiB</i><svg class="cartridge" aria-hidden="true" viewBox="0 0 166 122" fill="none">
- <circle cx="95" cy="86" r="74" fill="#c6c0ff"/>
- <circle cx="95" cy="86" r="54" stroke="#eeeaff" stroke-width="1.4"/>
+ <circle cx="95" cy="86" r="74" fill="#94d8ff"/>
+ <circle cx="95" cy="86" r="54" stroke="#eaf9ff" stroke-width="1.4"/>
  <g transform="rotate(12 92 59)">
- <path d="M55 25h79v19h-5v49H59V45h-4z" fill="#31285b" stroke="#31285b" stroke-width="6" stroke-linejoin="round"/>
- <path d="M51 21h79v19h-5v49H55V41h-4z" fill="#766ad3" stroke="#31285b" stroke-width="3" stroke-linejoin="round"/>
- <path d="M54 24h73M58 43v42" stroke="#afa8ff" stroke-width="3"/>
- <rect x="64" y="39" width="52" height="41" rx="4" fill="#ffce75" stroke="#31285b" stroke-width="2.8"/>
+ <path d="M55 25h79v19h-5v49H59V45h-4z" fill="#0c3c5e" stroke="#0c3c5e" stroke-width="6" stroke-linejoin="round"/>
+ <path d="M51 21h79v19h-5v49H55V41h-4z" fill="#55b8ed" stroke="#0c3c5e" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M54 24h73M58 43v42" stroke="#a4e2ff" stroke-width="3"/>
+ <rect x="64" y="39" width="52" height="41" rx="4" fill="#ffce75" stroke="#0c3c5e" stroke-width="2.8"/>
  <path d="M66 66l48-22v10L66 76z" fill="#ffe8b1"/>
- <path d="M70 30h40" stroke="#403686" stroke-width="5" stroke-linecap="round"/>
- <path d="M95 53q-1-8 8-6" stroke="#31285b" stroke-width="3"/>
- <circle cx="89" cy="62" r="12" fill="#31285b"/>
+ <path d="M70 30h40" stroke="#175b88" stroke-width="5" stroke-linecap="round"/>
+ <path d="M95 53q-1-8 8-6" stroke="#0c3c5e" stroke-width="3"/>
+ <circle cx="89" cy="62" r="12" fill="#0c3c5e"/>
  <path d="M82 60q1-4 5-5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
  <path d="M101 42l3 3 5-1-2 4 1 4-5-2-4 1 2-4z" fill="#fb623c"/>
  </g>
- <path d="M34 30q2 12 11 13-10 2-11 13-2-11-11-13 10-2 11-13M143 73q1 8 8 9-7 2-8 9-2-7-8-9 7-1 8-9" fill="#6353bc"/>
+ <path d="M34 30q2 12 11 13-10 2-11 13-2-11-11-13 10-2 11-13M143 73q1 8 8 9-7 2-8 9-2-7-8-9 7-1 8-9" fill="#2386be"/>
 </svg>
 </label><small class="baseHelp"><span lang="pt-BR">Use Tournament (EUA/Europa) ou Bomber Man Story (Japão).</span><span lang="en">Use Tournament (USA/Europe) or Bomber Man Story (Japan).</span></small><div class=grid><div><label>Nome do jogador<input id=player aria-describedby="nameHelp" maxlength=10 value=Shirobon></label><small id="nameHelp"><span lang="pt-BR">Até 10 letras sem acento ou números. Aparece no save e no Fun Tracker.</span><span lang="en">Up to 10 unaccented letters or digits. Shown on saves and the Fun Tracker.</span></small></div><div><label>Idioma do jogo<select id=lang aria-describedby="ptStatus"><option value=EN>English · Redux</option><option value=PT>PT-BR · Incompleta</option></select></label><p id="ptStatus"><strong>A tradução do jogo para PT-BR está incompleta e ainda não foi revisada.</strong></p></div></div><div class=linkrow><button id=quick onclick="navigate(1)"> Configurar Randomizer <span aria-hidden="true">›</span></button><label class=switch><span id=onstate>Desligado</span><input type=checkbox id=enable aria-label="Ativar Randomizer"></label></div>
 <p class="modeHelp"><span lang="pt-BR">Embaralhe as recompensas da aventura.</span><span lang="en">Shuffle rewards throughout the adventure.</span></p>
@@ -242,7 +242,7 @@ html:lang(pt) #screens [lang=en],html:lang(en) #screens [lang=pt-BR]{display:non
 </div></div><div class=stat>Idioma <b id=language></b></div><div class="stat runSeed">Seed <b id=snum></b></div><div id="loadout"><div class=stat><span lang="pt-BR">Inventário inicial</span><span lang="en">Starting inventory</span> <b id=num></b></div><div id="bag"></div></div>
 <div id=mods aria-live=polite></div></div><div class="tear"><div class=row><div><p aria-live="polite" id=mode></p><small id=status role=status>O arquivo fica no seu dispositivo.</small></div><button id=apply disabled>Patch ROM</button></div></div></aside>
 <div class="colophon"><details class="disclosure"><summary><span lang="pt-BR">Sobre o projeto e o uso de IA</span><span lang="en">About this project and AI</span></summary><p>Fiz este projeto só por diversão. Todo o código foi gerado pelo ChatGPT 6.3 Astra no modo Work, com esforço de raciocínio médio. Tenho muita admiração por quem faz ROM hacking à mão. A ideia nunca foi ofender ninguém ou diminuir o trabalho de quem faz isso.</p></details><footer><a id="sourceLink" href="https://github.com/guiroshix/bomberman-tournament-redux" target="_blank" rel="noopener noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M15 3l-6 18"/></svg><span lang="pt-BR">Código-fonte no GitHub</span><span lang="en">Source code on GitHub</span></a><br>Guiroshix · 2026<span class="mobileVersion"> · v1.0.0</span> &nbsp; / &nbsp; <span lang="pt-BR">Bomba por</span><span lang="en">Bomb icon by</span> <a href="https://openmoji.org/data/color/svg/1F4A3.svg">OpenMoji</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><br>Bomberman © Konami Digital Entertainment</footer></div></main>
-<link rel="stylesheet" href="style2.css?v=preview1"><script src="locales.js?v=mark3"></script>
+<link rel="stylesheet" href="style2.css?v=sky1"><script src="locales.js?v=mark3"></script>
 <script src="language.js"></script>
 <script src="patch-data.js"></script>
 <script src="bps.js"></script>
