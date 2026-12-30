@@ -102,48 +102,6 @@ const saveArt = {
     "0000133333333332221233343333332221000000",
     "00001333333222222s1s222333322222s1000000",
     "0000011111111111111111111111111110000000"
-  ],
-  "icons": [
-    [
-      "00001110",
-      "00111001",
-      "01fif100",
-      "1f8jif10",
-      "1ijjif10",
-      "1fiifh10",
-      "01ffh100",
-      "00111000"
-    ],
-    [
-      "00000101",
-      "00111t11",
-      "01uvv1u1",
-      "1uvwwvv1",
-      "1v1x1wu1",
-      "1v1x1wu1",
-      "1tvwwv10",
-      "01111100"
-    ],
-    [
-      "00111100",
-      "01vxwv10",
-      "1vy11yv1",
-      "1w1xxww1",
-      "1w1xx1w1",
-      "1vy111v1",
-      "01vxwv10",
-      "00111100"
-    ],
-    [
-      "08818810",
-      "8uu8ut81",
-      "8uuutt81",
-      "8uuttt81",
-      "18ttt811",
-      "018t8110",
-      "00181100",
-      "00011000"
-    ]
   ]
 }
 
@@ -186,30 +144,6 @@ function paintSavePlayer(colors, tone) {
   })
 }
 
-// Shop icons use a fixed 4-bit Huffman tree (36 bytes including the header).
-// Read each little-endian word MSB first, then the RGB555 palette.
-// The hammer is the eighth shop product, outside the key item table.
-function itemIcon(id) {
-  const bytes = id >= 500 ? art.karabon[id-500] : id >= 401 ? art.bomb[id-401] : id === 39 ? art.icons[7] : art.key[id]
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 16
-  canvas.setAttribute('aria-hidden','true')
-  const ctx = canvas.getContext('2d')
-  for (let n = 0; n < 256; n++) {
-    const index = (bytes[36 + ((n >> 1) ^ 3)] >> (4 * (1 - (n & 1)))) & 15
-    if (!index) continue
-    const offset = 164 + index * 2
-    ctx.fillStyle = gbaColor(bytes[offset] | (bytes[offset+1] << 8))
-    ctx.fillRect((n & 7) + ((n >> 3) & 8), ((n >> 3) & 7) + ((n >> 4) & 8), 1, 1)
-  }
-  return canvas
-}
-
-function initSavePanel() {
-  saveArt.icons.forEach((rows,i) => paintIndexed($('stat'+i), rows, saveColor))
-  for (const id of initialIDs) $('kit'+id).after(itemIcon(id))
-}
-
 function updateSavePanel(o) {
   const power = o.world === 2 && o.fire >= 0 ? Math.max(o.fire,4) :
     o.fire === 1 && o.loot !== 2 ? 2 : o.fire
@@ -217,13 +151,6 @@ function updateSavePanel(o) {
   stats.forEach((value,i) => { $('value'+i).textContent = value < 0 ? '?' : value })
   const selected = initialIDs.filter(id => $('kit'+id).checked)
   $('num').textContent = selected.length
-  $('bag').replaceChildren(...selected.map(id => {
-    const icon = itemIcon(id)
-    const label = $('kit'+id).parentElement.querySelector('span').firstChild.textContent
-    icon.title = label
-    icon.removeAttribute('aria-hidden')
-    icon.setAttribute('role','img')
-    icon.setAttribute('aria-label',label)
-    return icon
-  }))
+  const names = selected.map(id => $('kit'+id).parentElement.querySelector('span').firstChild.textContent)
+  $('bag').textContent = names.join(' · ')
 }

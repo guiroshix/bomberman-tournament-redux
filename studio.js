@@ -26,7 +26,6 @@ $('enable').onchange=()=>{$('on').checked=$('enable').checked;refresh()}
 new MutationObserver(studioSync).observe($('mods'),{childList:true})
 $('file').addEventListener('change',()=>{$('filename').textContent=$('file').files[0]?.name||'Escolher ROM'})
 $('lang').addEventListener('change',studioSync)
-initSavePanel()
 studioSync()
 initLanguage()
 
